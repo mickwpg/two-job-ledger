@@ -2,373 +2,612 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>The Two-Job Ledger</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=IBM+Plex+Sans:wght@400;600&amp;display=swap">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: one 980px column of stacked slabs — masthead, headline split, trend, days, queues, findings. */
-:root{--bg:#f2f4f3;--sf:#ffffff;--sf2:#e9edec;--fg:#14201f;--mut:#5a6b69;--ln:#d5dcda;--pg:#1d4f8f;--ba:#c4621c;--ok:#1f7a4d;--bad:#b3261e;--wn:#9a6a00;--lk:#0b5b73}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1514;--sf:#162120;--sf2:#1d2a28;--fg:#e6eeec;--mut:#98aaa7;--ln:#2a3a38;--pg:#6aa3ec;--ba:#f09a55;--ok:#58c58d;--bad:#ff8a80;--wn:#e3b341;--lk:#6cc6de;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1514;--sf:#162120;--sf2:#1d2a28;--fg:#e6eeec;--mut:#98aaa7;--ln:#2a3a38;--pg:#6aa3ec;--ba:#f09a55;--ok:#58c58d;--bad:#ff8a80;--wn:#e3b341;--lk:#6cc6de;color-scheme:dark}
+/* Layout: single measured column; masthead -> split -> trend -> days -> past due -> wins/concerns -> scoreboard */
+:root{
+  --paper:#f6f5f2; --card:#ffffff; --ink:#15181d; --ink-2:#4b5159; --ink-3:#7d858e;
+  --rule:#e0ded8; --rule-2:#cfccc4;
+  --pg:#1f5f6b; --pg-soft:#dcebee;
+  --ba:#b8601f; --ba-soft:#f6e4d6;
+  --bad:#a4262c; --bad-soft:#f7dedf; --good:#2c6a43; --warn:#8a6a13;
+  --f-dsp:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --f-txt:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111419; --card:#181c22; --ink:#eceef1; --ink-2:#a8b0ba; --ink-3:#7c858f;
+  --rule:#272c34; --rule-2:#39404a;
+  --pg:#6fc3d1; --pg-soft:#17333a;
+  --ba:#e8a06a; --ba-soft:#3a2516;
+  --bad:#ef7f85; --bad-soft:#3a1d1f; --good:#7cc598; --warn:#d8b454;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#111419; --card:#181c22; --ink:#eceef1; --ink-2:#a8b0ba; --ink-3:#7c858f;
+  --rule:#272c34; --rule-2:#39404a;
+  --pg:#6fc3d1; --pg-soft:#17333a;
+  --ba:#e8a06a; --ba-soft:#3a2516;
+  --bad:#ef7f85; --bad-soft:#3a1d1f; --good:#7cc598; --warn:#d8b454;
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;margin:0;padding-block:22px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
-h1,h2,h3{font-family:"Bricolage Grotesque","IBM Plex Sans",sans-serif;margin:0;text-wrap:balance;letter-spacing:-.015em}
-h1{font-size:clamp(28px,6vw,44px);line-height:1.02}
-h2{font-size:19px}
-h3{font-size:15px}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-txt);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px 72px;
+  display:flex;flex-direction:column;gap:38px}
+a{color:inherit}
+h1,h2,h3{font-family:var(--f-dsp);text-wrap:balance;margin:0;line-height:1.12}
+h1{font-size:clamp(2rem,6vw,3rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:1.28rem;font-weight:700;letter-spacing:-.01em}
+h3{font-size:1rem;font-weight:700}
 p{margin:0}
-a{color:var(--lk)}
-.mut,.dim{color:var(--mut)}
-.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
-section{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:18px}
-.mast{display:flex;flex-direction:column;gap:10px;border:0;background:none;padding:0}
-.stamp{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--mut);letter-spacing:.02em}
-.key{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mut);border-top:1px solid var(--ln);padding-top:10px}
-.lk-task,.lk-meet,.lk-say{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:3px}
-.lk-task{text-decoration-line:underline;text-decoration-style:solid;text-decoration-color:var(--lk)}
-.lk-meet{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--ok)}
-.lk-say{text-decoration-line:underline;text-decoration-style:wavy;text-decoration-color:var(--ba)}
-.k-t{text-decoration:underline solid var(--lk) 1.5px;text-underline-offset:3px}
-.k-m{text-decoration:underline dotted var(--ok) 1.5px;text-underline-offset:3px}
-.k-s{text-decoration:underline wavy var(--ba) 1.5px;text-underline-offset:3px}
-.chip{display:inline-block;font:600 10.5px/1.45 "IBM Plex Mono",monospace;letter-spacing:.06em;padding:1px 5px;border-radius:4px;flex:none}
-.chip.ba{background:color-mix(in srgb,var(--ba) 16%,transparent);color:var(--ba);border:1px solid color-mix(in srgb,var(--ba) 40%,transparent)}
-.chip.pg{background:color-mix(in srgb,var(--pg) 16%,transparent);color:var(--pg);border:1px solid color-mix(in srgb,var(--pg) 40%,transparent)}
-/* headline */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.lane{display:flex;flex-direction:column;gap:4px}
-.lane .big{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(34px,8vw,54px);line-height:1;font-variant-numeric:tabular-nums}
-.baf{color:var(--ba)}.pgf{color:var(--pg)}
-.lane .sub{font-size:13px;color:var(--mut)}
-.hbar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:14px;background:var(--sf2)}
-.hbar i{display:block}
-.hbar .ib{background:var(--ba)}.hbar .ip{background:var(--pg)}
-.tmark{position:relative;height:18px;margin-top:4px;font:600 11px "IBM Plex Mono",monospace;color:var(--mut)}
-.tmark span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.tmark span::before{content:"";position:absolute;left:50%;top:-8px;height:7px;border-left:1.5px dashed var(--fg);opacity:.7}
-.delta{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;font-size:13px}
-.delta b{font-family:"IBM Plex Mono",monospace}
-.up{color:var(--ba)}.down{color:var(--pg)}
-/* game row */
-.game{display:grid;grid-template-columns:200px 1fr;gap:18px}
-.scorebox{background:var(--sf2);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
-.scorebox .n{font-family:"Bricolage Grotesque",sans-serif;font-size:46px;line-height:1}
-.meters{display:flex;flex-direction:column;gap:10px}
-.meter{display:grid;grid-template-columns:140px 1fr auto;gap:10px;align-items:center;font-size:13px}
-.track{height:9px;border-radius:5px;background:var(--sf2);overflow:hidden;min-width:0}
-.track i{display:block;height:100%}
-.badges{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px;font-size:12.5px}
-.badges li{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:0 8px;background:var(--sf2);border-radius:8px;padding:8px 10px}
-.badges .bi{grid-row:1/3;font-size:17px;align-self:center}
-/* chart */
-svg{width:100%;height:auto;display:block}
-.cax{font:11px "IBM Plex Mono",monospace;fill:var(--fg)}
-.cax.dim{fill:var(--mut)}
-.cpct{font:600 11px "IBM Plex Mono",monospace;fill:var(--fg)}
-.ctgt{font:600 11px "IBM Plex Mono",monospace;fill:var(--fg)}
-.cgrid{stroke:var(--ln);stroke-width:1}
-.legend{display:flex;gap:16px;font-size:12.5px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
-.sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.eyebrow{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.num{font-variant-numeric:tabular-nums}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--rule);padding:1px 5px;border-radius:3px}
+section{display:flex;flex-direction:column;gap:14px}
+.sec-head{display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--rule-2);padding-bottom:8px}
+
+/* masthead */
+.mast{display:flex;flex-direction:column;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:16px}
+.mast .sub{color:var(--ink-2);max-width:62ch}
+.stamp{font-family:var(--f-mono);font-size:.72rem;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:6px 14px}
+
+/* link key */
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.8rem;color:var(--ink-2);
+  background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:10px 14px}
+.l-task,.l-meet,.l-slack{color:var(--pg);text-decoration-thickness:1.5px;text-underline-offset:2.5px;font-weight:500}
+.l-task{text-decoration-line:underline;text-decoration-style:solid}
+.l-meet{text-decoration-line:underline;text-decoration-style:dotted;color:var(--ink-2)}
+.l-slack{text-decoration-line:underline;text-decoration-style:dashed;color:var(--ba)}
+a:focus-visible{outline:2px solid var(--pg);outline-offset:2px;border-radius:2px}
+
+/* headline split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule-2);
+  border:1px solid var(--rule-2);border-radius:10px;overflow:hidden}
+.lane{background:var(--card);padding:18px 20px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.lane .nm{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
+.lane.ba .nm{color:var(--ba)} .lane.pg .nm{color:var(--pg)}
+.lane .big{font-family:var(--f-dsp);font-size:clamp(2.1rem,8vw,3.2rem);font-weight:700;line-height:1;letter-spacing:-.03em}
+.lane .meta{font-size:.85rem;color:var(--ink-2)}
+.lane.ba .big{color:var(--ba)} .lane.pg .big{color:var(--pg)}
+.verdict{background:var(--bad-soft);border:1px solid var(--bad);border-radius:10px;padding:14px 18px;
+  display:flex;flex-direction:column;gap:4px}
+.verdict .hd{font-family:var(--f-dsp);font-weight:700;color:var(--bad)}
+.verdict p{font-size:.92rem;color:var(--ink-2)}
+.delta{font-size:.8rem;font-weight:600;font-family:var(--f-mono)}
+.delta.good{color:var(--good)} .delta.bad{color:var(--bad)} .delta.flat{color:var(--ink-3)}
+
+/* trend */
+.chart{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:18px 16px 12px;overflow-x:auto}
+.bars{display:flex;gap:6px;align-items:flex-end;min-width:620px;position:relative;padding-top:18px}
+.bars::before{content:"";position:absolute;left:0;right:0;top:calc(18px + 0.30 * 170px);
+  border-top:2px dashed var(--pg);opacity:.75;z-index:2}
+.bars::after{content:"30% BA target";position:absolute;right:2px;top:calc(18px + 0.30 * 170px - 16px);
+  font-family:var(--f-mono);font-size:.64rem;color:var(--pg);background:var(--card);padding:0 4px;z-index:3}
+.bar{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0}
+.bar-stack{height:170px;display:flex;flex-direction:column;border-radius:4px 4px 0 0;overflow:hidden;border:1px solid var(--rule-2);border-bottom:none}
+.seg{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.seg-ba{background:var(--ba)} .seg-pg{background:var(--pg)}
+.seg-t{font-family:var(--f-mono);font-size:.6rem;color:var(--card);font-weight:600;opacity:.9}
+.bar-pct{font-family:var(--f-mono);font-size:.66rem;text-align:center;color:var(--ink-2)}
+.bar-h{font-family:var(--f-mono);font-size:.62rem;text-align:center;color:var(--ink-3);border-top:1px solid var(--rule-2);padding-top:3px}
+.bar-lbl{font-size:.62rem;text-align:center;color:var(--ink-3);white-space:nowrap}
+.bar.is-now .bar-stack{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.bar.is-now .bar-pct{color:var(--bad);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.78rem;color:var(--ink-2);margin-top:10px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+
 /* days */
-.days{display:flex;flex-direction:column;gap:8px}
-.day{border:1px solid var(--ln);border-radius:10px;background:var(--sf);overflow:hidden}
-.day summary{display:grid;grid-template-columns:90px 1fr 150px;gap:12px;align-items:center;padding:11px 13px;cursor:pointer;list-style:none}
+.day{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.day.dry{border-left:4px solid var(--bad)}
+.day summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:8px}
 .day summary::-webkit-details-marker{display:none}
-.day[open] summary{border-bottom:1px solid var(--ln);background:var(--sf2)}
-.dname{font:600 13.5px "IBM Plex Sans",sans-serif}
-.dbar{display:flex;height:16px;border-radius:4px;background:var(--sf2);overflow:hidden;min-width:0}
-.dbar span{display:block}
-.sba{background:var(--ba)}.spg{background:var(--pg)}
-.dnum{font:13px "IBM Plex Mono",monospace;text-align:right;font-variant-numeric:tabular-nums}
-.nba{color:var(--ba)}.npg{color:var(--pg)}
-.dbody{padding:14px 13px 16px;display:flex;flex-direction:column;gap:10px}
-.dhead{font-weight:600}
-.dry{background:color-mix(in srgb,var(--wn) 14%,transparent);border-left:3px solid var(--wn);padding:8px 10px;border-radius:0 6px 6px 0;font-size:13.5px}
-.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;border-left:2px solid var(--ln);padding-left:12px}
-.tl li{display:grid;grid-template-columns:108px auto 1fr;gap:9px;align-items:start;font-size:13.5px}
-.tm{font:12.5px "IBM Plex Mono",monospace;color:var(--mut);padding-top:1px}
-.tx{min-width:0}
-.dtally{font:12.5px "IBM Plex Mono",monospace;color:var(--mut);border-top:1px solid var(--ln);padding-top:9px}
+.day summary::after{content:"Open the hour-by-hour \2193";font-family:var(--f-mono);font-size:.66rem;color:var(--ink-3)}
+.day[open] summary::after{content:"Close \2191"}
+.d-head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}
+.d-name{font-family:var(--f-dsp);font-weight:700;font-size:1.06rem}
+.d-hrs{font-family:var(--f-mono);font-size:.82rem;color:var(--ink-2)}
+.d-bar{display:flex;height:9px;width:var(--w);min-width:14px;border-radius:5px;overflow:hidden;background:var(--rule)}
+.d-seg{display:block} .d-ba{background:var(--ba)} .d-pg{background:var(--pg)}
+.d-note{font-size:.9rem;color:var(--ink-2);max-width:72ch}
+.tl{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--rule)}
+.tl li{display:grid;grid-template-columns:52px 44px 1fr;gap:10px;align-items:start;
+  padding:8px 0;border-bottom:1px solid var(--rule);font-size:.88rem}
+.tl .t{font-family:var(--f-mono);font-size:.76rem;color:var(--ink-3);padding-top:2px}
+.tl .e{min-width:0;color:var(--ink-2)}
+.tl .e strong{color:var(--ink)}
+.tally{font-size:.82rem;color:var(--ink-3);font-family:var(--f-mono);padding-top:10px}
+.chip{display:inline-block;font-family:var(--f-mono);font-size:.62rem;font-weight:600;letter-spacing:.06em;
+  padding:2px 6px;border-radius:4px;text-align:center;white-space:nowrap}
+.chip-pg{background:var(--pg-soft);color:var(--pg)}
+.chip-ba{background:var(--ba-soft);color:var(--ba)}
+.chip-none{background:var(--rule);color:var(--ink-3)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.87rem;min-width:520px}
+th{text-align:left;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);padding:10px 14px;border-bottom:1px solid var(--rule-2);font-weight:600}
+td{padding:9px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:none}
+.pd-name{min-width:0} .pd-st{color:var(--ink-3);font-size:.8rem;white-space:nowrap}
+.pd-late{font-family:var(--f-mono);font-weight:600;color:var(--bad);white-space:nowrap}
+.pd-due{color:var(--ink-3);font-size:.8rem;white-space:nowrap}
+table.q{min-width:360px}
+
 /* lists */
-.odl,.nxl,.winl,.conl,.prl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-.od{display:grid;grid-template-columns:48px auto 1fr;gap:10px;align-items:start;background:var(--sf2);border-radius:8px;padding:10px 12px}
-.odd{font:700 15px "IBM Plex Mono",monospace;color:var(--bad)}
-.odn{font-weight:600}
-.ods{grid-column:3;font:12px "IBM Plex Mono",monospace;color:var(--mut)}
-.odw{grid-column:3;font-size:13px;color:var(--mut)}
-.nxl li{display:grid;grid-template-columns:110px auto 1fr;gap:10px;align-items:start;font-size:13.5px;border-bottom:1px solid var(--ln);padding-bottom:9px}
-.nxl li:last-child{border:0;padding-bottom:0}
-.nw{font:12.5px "IBM Plex Mono",monospace;color:var(--mut)}
-.nn{font-weight:600;min-width:0}
-.nnote{grid-column:3;color:var(--mut);font-size:13px}
-.winl li{display:grid;grid-template-columns:78px auto 1fr;gap:10px;align-items:start;font-size:13.5px}
-.wt{font:12.5px "IBM Plex Mono",monospace;color:var(--mut)}
-.conl li{display:flex;flex-direction:column;gap:2px;border-left:3px solid var(--bad);padding:2px 0 2px 11px;font-size:13.5px}
-.conl b{font-size:14px}
-.prl li{display:grid;grid-template-columns:78px auto 1fr;gap:10px;align-items:start;font-size:13.5px}
-.pq{display:flex;flex-direction:column;gap:3px;min-width:0}
-.pn{color:var(--mut);font-size:13px}
-/* queues */
-.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
-.q{background:var(--sf2);border-radius:9px;padding:11px 12px;display:flex;flex-direction:column;gap:1px}
-.q .n{font:600 24px "Bricolage Grotesque",sans-serif;line-height:1.05;font-variant-numeric:tabular-nums}
-.q .l{font-size:12.5px;color:var(--mut)}
-.q .d{font:11.5px "IBM Plex Mono",monospace}
-.worse{color:var(--bad)}.better{color:var(--ok)}
-.method{font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;gap:6px}
+ul.pts,ol.pts{margin:0;padding-left:1.15rem;display:flex;flex-direction:column;gap:10px}
+ul.pts li,ol.pts li{max-width:78ch;color:var(--ink-2)}
+ul.pts li strong{color:var(--ink)}
+.pm{display:block;font-size:.78rem;color:var(--ink-3);font-family:var(--f-mono);margin-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.panel.bad{border-top:3px solid var(--bad)} .panel.good{border-top:3px solid var(--good)}
+
+/* scoreboard */
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule-2);
+  border:1px solid var(--rule-2);border-radius:10px;overflow:hidden}
+.sc{background:var(--card);padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sc .k{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.sc .v{font-family:var(--f-dsp);font-size:1.5rem;font-weight:700;line-height:1.05}
+.sc .n{font-size:.76rem;color:var(--ink-3)}
+.sc.alarm .v{color:var(--bad)}
+.meter{height:7px;background:var(--rule);border-radius:4px;overflow:hidden;margin-top:5px}
+.meter span{display:block;height:100%;background:var(--bad)}
+ul.bdgs{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.bdg{display:flex;flex-direction:column;gap:1px;border:1px solid var(--rule-2);border-radius:8px;padding:8px 12px;background:var(--card)}
+.bdg-n{font-family:var(--f-mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.bdg-v{font-size:.86rem;font-weight:600}
+.bdg-good{border-color:var(--good)} .bdg-good .bdg-v{color:var(--good)}
+.bdg-bad{border-color:var(--bad)} .bdg-bad .bdg-v{color:var(--bad)}
+.bdg-warn{border-color:var(--warn)} .bdg-warn .bdg-v{color:var(--warn)}
+footer{border-top:1px solid var(--rule-2);padding-top:14px;font-size:.78rem;color:var(--ink-3);display:flex;flex-direction:column;gap:5px}
 @media (max-width:720px){
- .split,.game{grid-template-columns:1fr}
- .day summary{grid-template-columns:1fr auto;grid-template-areas:"n v" "b b";row-gap:8px}
- .dname{grid-area:n}.dnum{grid-area:v}.dbar{grid-area:b}
- .tl li,.nxl li,.winl li,.prl li{grid-template-columns:auto 1fr}
- .tm,.nw,.wt{grid-column:1/-1}
- .od{grid-template-columns:auto 1fr}
- .ods,.odw{grid-column:1/-1}
- .meter{grid-template-columns:1fr auto;grid-template-areas:"l v" "t t";row-gap:6px}
- .meter>span:first-child{grid-area:l}.track{grid-area:t}
+  .split{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .tl li{grid-template-columns:48px 40px 1fr;gap:8px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
 </head>
-<body>
+<body style="margin:0;font-family:Inter,sans-serif">
 <div class="wrap">
 
 <header class="mast">
-  <p class="stamp">Rebuilt Sun 29 Nov 2026, 21:15 GMT &middot; the closed week, Mon 23 &ndash; Sun 29 Nov &middot; re-measured in full every evening</p>
+  <span class="eyebrow">Mon 30 Nov &ndash; Tue 1 Dec 2026 &middot; week-to-date</span>
   <h1>The Two-Job Ledger</h1>
-  <p class="mut">Where Mick’s week actually went: Brixton Albert’s personal brand against Performance Golf. No time tracking exists, so hours are estimated from first and last activity in each lane (±1h a day). Pieces finished and audio in are exact file timestamps off the drive.</p>
-  <div class="key">
-    <span><span class="k-t">task name</span> → ClickUp card</span>
-    <span><span class="k-m">meeting name</span> → Google Calendar</span>
-    <span><span class="k-s">quoted line</span> → the Slack message</span>
+  <p class="sub">Where Mick&rsquo;s hours actually went, measured from timestamps rather than memory: files landing on the drive, Slack he sent, calendar blocks he kept, and the ClickUp board as it stands right now.</p>
+  <div class="stamp">
+    <span>Rebuilt Tue 1 Dec 2026, 15:21 GMT</span>
+    <span>Target: 30% BA / 70% PG &mdash; set by Brixton, 31 Aug</span>
+    <span>Drive mounted, exports counted exactly</span>
   </div>
 </header>
 
-<section>
-  <h2>The split</h2>
-  <div class="split" style="margin-top:14px">
-    <div class="lane">
-      <span class="big baf">13h</span>
-      <span class="sub"><b class="baf">39% BA</b> · Brixton Albert · target 30%</span>
-      <span class="sub">26 pieces finished &middot; 14 audio sessions in &middot; all of it from two days</span>
-    </div>
-    <div class="lane">
-      <span class="big pgf">20.75h</span>
-      <span class="sub"><b class="pgf">61% PG</b> · Performance Golf · target 70%</span>
-      <span class="sub">7 pieces finished · 7 audio sessions in · 20 Gary Player shorts · 5 meetings</span>
-    </div>
-  </div>
-  <div class="hbar"><i class="ib" style="width:38.5%"></i><i class="ip" style="width:61.5%"></i></div>
-  <div class="tmark"><span style="left:30%">30% target</span></div>
-  <div class="delta">
-    <span>vs last night: <b class="dim">no change</b> (38.5% &rarr; 38.5%; Sunday added nothing at all)</span>
-    <span>vs last week: <b class="up">+4.5 pts BA</b> (34% in the 16&ndash;22 Nov Austin week, only 8h traced)</span>
-    <span>hours on the closed week: <b>33.75h</b> over five working days, then two days off</span>
-  </div>
-</section>
+<p class="key">
+  <span><a class="l-task" href="#">Solid underline</a> &nbsp;ClickUp task</span>
+  <span><a class="l-meet" href="#">Dotted</a> &nbsp;calendar event</span>
+  <span><a class="l-slack" href="#">Dashed</a> &nbsp;Slack permalink</span>
+</p>
 
 <section>
-  <h2>Score &amp; streaks</h2>
-  <div class="game" style="margin-top:14px">
-    <div class="scorebox">
-      <span class="dim" style="font-size:12px">BALANCE SCORE</span>
-      <span class="n">79</span>
-      <span class="dim" style="font-size:12.5px">100 − |BA% − 30| × 2.5</span>
-      <span class="dim" style="font-size:12.5px">Unchanged from last night. The week closes 8.5 points over on BA, and nothing in the last three days could move it either way.</span>
+  <div class="split">
+    <div class="lane ba">
+      <span class="nm">Brixton Albert</span>
+      <span class="big">78%</span>
+      <span class="meta">7.25 hours &middot; <span class="delta bad">&#9650; +39</span> points on last week</span>
     </div>
-    <div class="meters">
-      <div class="meter"><span>Days over 11h</span><span class="track"><i style="width:0%;background:var(--ok)"></i></span><span class="mono">0 of 7</span></div>
-      <div class="meter"><span>Signed off before 19:00</span><span class="track"><i style="width:33%;background:var(--ok)"></i></span><span class="mono">2-day streak (Sun not counted)</span></div>
-      <div class="meter"><span>Weeks improving on target</span><span class="track"><i style="width:0%;background:var(--bad)"></i></span><span class="mono">streak broken (was 2)</span></div>
-      <div class="meter"><span>BA share of the week</span><span class="track"><i style="width:38.5%;background:var(--ba)"></i></span><span class="mono">39% / 30%</span></div>
-      <div class="meter"><span>Pieces finished</span><span class="track"><i style="width:100%;background:var(--ok)"></i></span><span class="mono">33, all in four days</span></div>
+    <div class="lane pg">
+      <span class="nm">Performance Golf</span>
+      <span class="big">22%</span>
+      <span class="meta">2.0 hours &middot; <span class="delta bad">&#9660; -39</span> points on last week</span>
     </div>
   </div>
-  <ul class="badges"><li><span class="bi">🛌</span><b>Two days clean off</b><span class="dim">15 minutes on Saturday, nothing at all on Sunday</span></li><li><span class="bi">🖤</span><b>Black Friday landed late</b><span class="dim">BFCM #11 finally went out over the weekend</span></li><li><span class="bi">🧹</span><b>In review emptied</b><span class="dim">BA review pile 10 &rarr; 2 while Mick was off</span></li><li><span class="bi">📉</span><b>Still 8.5 points over</b><span class="dim">39% BA against the 30% bar, fourth night running</span></li><li><span class="bi">🏜️</span><b>Three dry days</b><span class="dim">Nothing into EXPORTS Fri, Sat or Sun</span></li><li><span class="bi">🔥</span><b>Robots at 97%</b><span class="dim">Five asks to apply the pause list, none applied</span></li></ul>
-</section>
-
-<section>
-  <h2>Twelve weeks of the same question</h2>
-  <p class="mut" style="margin-top:4px;font-size:13.5px">Each bar is one week&rsquo;s hours split by lane, normalised to 100%. The dashed line is the 30% BA target agreed with Brixton on 31 Aug. Total hours sit under each bar.</p>
-  <div style="margin-top:12px"><svg viewBox="0 0 920 230" role="img" aria-label="BA share of hours by week, last 12 weeks, against the 30 percent target">
-<line class="cgrid" x1="44" x2="906" y1="184.0" y2="184.0"/><text class="cax dim" x="36" y="188.0" text-anchor="end">0%</text>
-<line class="cgrid" x1="44" x2="906" y1="143.5" y2="143.5"/><text class="cax dim" x="36" y="147.5" text-anchor="end">25%</text>
-<line class="cgrid" x1="44" x2="906" y1="103.0" y2="103.0"/><text class="cax dim" x="36" y="107.0" text-anchor="end">50%</text>
-<line class="cgrid" x1="44" x2="906" y1="62.5" y2="62.5"/><text class="cax dim" x="36" y="66.5" text-anchor="end">75%</text>
-<line class="cgrid" x1="44" x2="906" y1="22.0" y2="22.0"/><text class="cax dim" x="36" y="26.0" text-anchor="end">100%</text>
-<rect x="71.3" y="22.0" width="43.5" height="87.5" fill="var(--pg)" opacity=".85" rx="2"/><rect x="71.3" y="109.5" width="43.5" height="74.5" fill="var(--ba)" rx="2"/><text class="cpct" x="93.1" y="15" text-anchor="middle">46%</text>
-<text class="cax" x="93.1" y="200" text-anchor="middle">10 Sep</text><text class="cax dim" x="93.1" y="214" text-anchor="middle">25h</text>
-<rect x="141.5" y="22.0" width="43.5" height="114.7" fill="var(--pg)" opacity=".85" rx="2"/><rect x="141.5" y="136.7" width="43.5" height="47.3" fill="var(--ba)" rx="2"/><text class="cpct" x="163.3" y="15" text-anchor="middle">29%</text>
-<text class="cax" x="163.3" y="200" text-anchor="middle">20 Sep</text><text class="cax dim" x="163.3" y="214" text-anchor="middle">44.5h</text>
-<rect x="211.7" y="22.0" width="43.5" height="133.8" fill="var(--pg)" opacity=".85" rx="2"/><rect x="211.7" y="155.8" width="43.5" height="28.2" fill="var(--ba)" rx="2"/><text class="cpct" x="233.4" y="15" text-anchor="middle">17%</text>
-<text class="cax" x="233.4" y="200" text-anchor="middle">27 Sep</text><text class="cax dim" x="233.4" y="214" text-anchor="middle">23h</text>
-<rect x="281.8" y="22.0" width="43.5" height="113.7" fill="var(--pg)" opacity=".85" rx="2"/><rect x="281.8" y="135.7" width="43.5" height="48.3" fill="var(--ba)" rx="2"/><text class="cpct" x="303.6" y="15" text-anchor="middle">30%</text>
-<text class="cax" x="303.6" y="200" text-anchor="middle">04 Oct</text><text class="cax dim" x="303.6" y="214" text-anchor="middle">47h</text>
-<rect x="352.0" y="22.0" width="43.5" height="109.2" fill="var(--pg)" opacity=".85" rx="2"/><rect x="352.0" y="131.2" width="43.5" height="52.8" fill="var(--ba)" rx="2"/><text class="cpct" x="373.8" y="15" text-anchor="middle">33%</text>
-<text class="cax" x="373.8" y="200" text-anchor="middle">11 Oct</text><text class="cax dim" x="373.8" y="214" text-anchor="middle">47.5h</text>
-<rect x="422.2" y="22.0" width="43.5" height="112.4" fill="var(--pg)" opacity=".85" rx="2"/><rect x="422.2" y="134.4" width="43.5" height="49.6" fill="var(--ba)" rx="2"/><text class="cpct" x="443.9" y="15" text-anchor="middle">31%</text>
-<text class="cax" x="443.9" y="200" text-anchor="middle">18 Oct</text><text class="cax dim" x="443.9" y="214" text-anchor="middle">36h</text>
-<rect x="492.3" y="22.0" width="43.5" height="106.8" fill="var(--pg)" opacity=".85" rx="2"/><rect x="492.3" y="128.8" width="43.5" height="55.2" fill="var(--ba)" rx="2"/><text class="cpct" x="514.1" y="15" text-anchor="middle">34%</text>
-<text class="cax" x="514.1" y="200" text-anchor="middle">25 Oct</text><text class="cax dim" x="514.1" y="214" text-anchor="middle">46.25h</text>
-<rect x="562.5" y="22.0" width="43.5" height="122.6" fill="var(--pg)" opacity=".85" rx="2"/><rect x="562.5" y="144.6" width="43.5" height="39.4" fill="var(--ba)" rx="2"/><text class="cpct" x="584.3" y="15" text-anchor="middle">24%</text>
-<text class="cax" x="584.3" y="200" text-anchor="middle">01 Nov</text><text class="cax dim" x="584.3" y="214" text-anchor="middle">42.25h</text>
-<rect x="632.7" y="22.0" width="43.5" height="110.6" fill="var(--pg)" opacity=".85" rx="2"/><rect x="632.7" y="132.6" width="43.5" height="51.4" fill="var(--ba)" rx="2"/><text class="cpct" x="654.4" y="15" text-anchor="middle">32%</text>
-<text class="cax" x="654.4" y="200" text-anchor="middle">08 Nov</text><text class="cax dim" x="654.4" y="214" text-anchor="middle">35.5h</text>
-<rect x="702.8" y="22.0" width="43.5" height="122.5" fill="var(--pg)" opacity=".85" rx="2"/><rect x="702.8" y="144.5" width="43.5" height="39.5" fill="var(--ba)" rx="2"/><text class="cpct" x="724.6" y="15" text-anchor="middle">24%</text>
-<text class="cax" x="724.6" y="200" text-anchor="middle">15 Nov</text><text class="cax dim" x="724.6" y="214" text-anchor="middle">43h</text>
-<rect x="773.0" y="22.0" width="43.5" height="106.3" fill="var(--pg)" opacity=".85" rx="2"/><rect x="773.0" y="128.3" width="43.5" height="55.7" fill="var(--ba)" rx="2"/><text class="cpct" x="794.8" y="15" text-anchor="middle">34%</text>
-<text class="cax" x="794.8" y="200" text-anchor="middle">22 Nov</text><text class="cax dim" x="794.8" y="214" text-anchor="middle">8h</text>
-<rect x="843.2" y="22.0" width="43.5" height="99.6" fill="var(--pg)" opacity=".85" rx="2"/><rect x="843.2" y="121.6" width="43.5" height="62.4" fill="var(--ba)" rx="2"/><text class="cpct" x="864.9" y="15" text-anchor="middle">38%</text>
-<text class="cax" x="864.9" y="200" text-anchor="middle">29 Nov</text><text class="cax dim" x="864.9" y="214" text-anchor="middle">33.75h</text>
-<line x1="44" x2="906" y1="135.4" y2="135.4" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="7 5" opacity=".75"/><text class="ctgt" x="906" y="128.4" text-anchor="end">30% BA target</text>
-</svg></div>
-  <div class="legend">
-    <span><span class="sw" style="background:var(--ba)"></span>BA — Brixton Albert</span>
-    <span><span class="sw" style="background:var(--pg)"></span>PG — Performance Golf</span>
-    <span>22 Nov was the Austin travel week (8h traced in total), so read that bar&rsquo;s share lightly.</span>
+  <div class="verdict">
+    <span class="hd">48 points the wrong side of target, on 9.25 hours</span>
+    <p>Two days, and only one of them was a working day. Monday ran 09:00&ndash;17:39 and went almost entirely to BA &mdash; eleven exports and the whole YouTube-channel launch plan &mdash; while four hours of booked Gary Player review produced nothing. Tuesday is a wind-down: 51 minutes of Slack with Brixton, no exports, no commits, nothing closed. Annual leave starts Wednesday. Read the percentage as a direction, not a verdict: one more PG day moves it a long way.</p>
   </div>
 </section>
 
 <section>
-  <h2>Day by day</h2>
-  <p class="mut" style="margin-top:4px;font-size:13.5px">Open any day for its exact timeline &mdash; audio in, pieces out, meetings, Slack moves &mdash; each with a time and a lane. Today is open by default.</p>
-  <div class="days" style="margin-top:12px"><details class="day">
-<summary>
-  <span class="dname">Mon 23 Nov</span>
-  <span class="dbar" aria-hidden="true"><span class="sba" style="width:66.7%"></span><span class="spg" style="width:20.5%"></span></span>
-  <span class="dnum"><b class="nba">6.5</b> / <b class="npg">2</b> <span class="dim">= 8.5h</span></span>
-</summary>
-<div class="dbody">
-  <p class="dhead">BA door-to-door edit day. 13 pieces out by 14:54.</p>
-  
-  <ol class="tl"><li><span class="tm">08:30</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=aDVzMDVqYTFqY281amNxbTFqbThkcHI0ZmMgbWlja0BwZXJmb3JtYW5jZWdvbGZ6b25lLmNvbQ&ctz=Europe/London" target="_blank" rel="noopener">Golf moments: next 3 weeks</a> — weekly robot block</span></li><li><span class="tm">09:00</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=N3RiM2owY2FyaWhxcm91YzBjdnRlajFlMXMgbWlja0BwZXJmb3JtYW5jZWdvbGZ6b25lLmNvbQ&ctz=Europe/London" target="_blank" rel="noopener">REVIEW | Joe Mayo | Internal UGC V1</a> — 2h block, card closed Tue 15:55</span></li><li><span class="tm">10:02 – 12:51</span><span class="chip ba">BA</span><span class="tx">14 audio sessions into <b>11 AUDIOS</b> — 11244 to 11257, the Carter door-to-door day</span></li><li><span class="tm">10:45 – 14:54</span><span class="chip ba">BA</span><span class="tx"><b>13 BA exports</b>: Angry homeowner, Get away from my door, Carter worst sales pitch, hot dogs to a vegan, $3 chocolate for $30, card trick, mind trick, your shirt as payment, jail tonight, 50k hole in one, bought the house, shark guide, Carter quits the swim</span></li><li><span class="tm">14:00</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=NjVrcWd1cWdwcjV1aGxtZ2VwZ200OGcwN2ZfMjAyNjExMjNUMTQwMDAwWiBtaWNrQHBlcmZvcm1hbmNlZ29sZnpvbmUuY29t&ctz=Europe/London" target="_blank" rel="noopener">Social Alignment Meeting</a> — 45 min</span></li><li><span class="tm">15:56</span><span class="chip ba">BA</span><span class="tx">13 cards into <i>in review</i> on the Brixton Albert Social Calendar</span></li><li><span class="tm">15:57 – 18:31</span><span class="chip ba">BA</span><span class="tx">#brixtons-social: podcast idea, then the YouTube-agency read — <a class="lk-say" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1795450233911299" target="_blank" rel="noopener">“no guidance on an intro, no nothing… I would question how much they actually know”</a>, then <a class="lk-say" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1795458689116499" target="_blank" rel="noopener">“I've uploaded the ones I've made, shoot hooks and CTAs for each!”</a></span></li><li><span class="tm">16:48</span><span class="chip pg">PG</span><span class="tx"><a class="lk-say" href="https://performance-golf.slack.com/archives/D0BKRTYULNM/p1795452513347039" target="_blank" rel="noopener">“Shawney boy- did the Austin stuff get uploaded yet?”</a></span></li><li><span class="tm">20:40 – 22:07</span><span class="chip pg">PG</span><span class="tx">USA-trip FCPXMLs built in Downloads (two passes, all-angles then synced)</span></li></ol>
-  <p class="dtally">13 pieces finished · 14 audio sessions in · 2 meetings · span 09:00 – 22:07</p>
+  <div class="sec-head">
+    <h2>Seventeen weeks, same question</h2>
+    <span class="eyebrow">BA share of measured hours &middot; bar height is share, hours printed beneath</span>
+  </div>
+  <div class="chart">
+    <div class="bars">
+<div class="bar">
+  <div class="bar-pct">67%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 19 Aug: 67 percent BA, 65 hours total">
+    <div class="seg seg-ba" style="height:67%"><span class="seg-t">43.5</span></div>
+    <div class="seg seg-pg" style="height:33%"><span class="seg-t">21.5</span></div>
+  </div>
+  <div class="bar-h">65h</div>
+  <div class="bar-lbl">19 Aug</div>
 </div>
-</details><details class="day">
-<summary>
-  <span class="dname">Tue 24 Nov</span>
-  <span class="dbar" aria-hidden="true"><span class="sba" style="width:7.7%"></span><span class="spg" style="width:92.3%"></span></span>
-  <span class="dnum"><b class="nba">0.75</b> / <b class="npg">9</b> <span class="dim">= 9.75h</span></span>
-</summary>
-<div class="dbody">
-  <p class="dhead">Meetings and pitches. Nothing reached EXPORTS all day.</p>
-  <p class="dry">No file reached EXPORTS all day. A dry day, not missing data: the drive was mounted and the other lanes wrote normally.</p>
-  <ol class="tl"><li><span class="tm">08:57 – 09:50</span><span class="chip pg">PG</span><span class="tx">4 Austin audio sessions in: 11270 Airline, 11276 Teaching JT, 11278 No power steering, 11306 Ten hole in ones</span></li><li><span class="tm">12:30 – 12:41</span><span class="chip pg">PG</span><span class="tx">13 CYOA branch renders written to the month root (not EXPORTS, so they don't count as finished pieces)</span></li><li><span class="tm">14:34</span><span class="chip pg">PG</span><span class="tx"><a class="lk-say" href="https://performance-golf.slack.com/archives/C0B7QUP9MN1/p1795530848717309" target="_blank" rel="noopener">Choose Your Own Adventure pitch to #organic-content</a> — unlisted-video series, 5 replies</span></li><li><span class="tm">15:30</span><span class="chip ba">BA</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=N2gwOHZvbjczbGxzamdmY3VvaGQ5cDFobDhfMjAyNjExMjZUMTMwMDAwWiBtaWNrQHBlcmZvcm1hbmNlZ29sZnpvbmUuY29t&ctz=Europe/London" target="_blank" rel="noopener">Mick / Brixton catch up</a></span></li><li><span class="tm">16:00</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=NzFxZjZiNzIzcGg2YmQwNDZjM3U1dmdvNGRfMjAyNjExMjRUMTYwMDAwWiBtaWNrQHBlcmZvcm1hbmNlZ29sZnpvbmUuY29t&ctz=Europe/London" target="_blank" rel="noopener">Organic Team Weekly Sync</a></span></li><li><span class="tm">16:04 – 16:09</span><span class="chip ba">BA</span><span class="tx">Podcast line in the group DM, then filming notes to Morgan — <a class="lk-say" href="https://performance-golf.slack.com/archives/D0BHT82UJKU/p1795536429434209" target="_blank" rel="noopener">“hitting shots and then putting would be awesome and useful”</a></span></li><li><span class="tm">17:00</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=MDQ5ZXVsbGQ4MnVwZGVndmEzZ2dwYW12dTJfMjAyNjExMjRUMTYzMDAwWiBtaWNrQHBlcmZvcm1hbmNlZ29sZnpvbmUuY29t&ctz=Europe/London" target="_blank" rel="noopener">STANDING CREATIVE</a> — 1h</span></li><li><span class="tm">18:00</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=MXVxNThqZjRvdDgxbTlxNWQ1cDF2M2dscXRfMjAyNjExMjRUMTgwMDAwWiBtaWNrQHBlcmZvcm1hbmNlZ29sZnpvbmUuY29t&ctz=Europe/London" target="_blank" rel="noopener">BFCM 2026 | Weekly Performance Check-In</a> — 1h</span></li><li><span class="tm">19:27</span><span class="chip pg">PG</span><span class="tx"><a class="lk-say" href="https://performance-golf.slack.com/archives/C0BMV8TM5QW/p1795548474996619" target="_blank" rel="noopener">Field Notes pitch: Dubsdread, “the course built on a bet”</a> — full episode outline with sources</span></li><li><span class="tm">20:56 / 21:01 / 22:11</span><span class="chip pg">PG</span><span class="tx">4 cards closed: pre-pro longform brief, Joe Mayo final approval, pre-pro social brief</span></li><li><span class="tm">23:21</span><span class="chip pg">PG</span><span class="tx"><a class="lk-say" href="https://performance-golf.slack.com/archives/D0BEQA3N2PN/p1795562493446699" target="_blank" rel="noopener">“Get these guys to put together some PG-branded sticks… to send out to coaches for using at schools!”</a> — iRange ask to John</span></li></ol>
-  <p class="dtally">0 pieces finished · 4 audio sessions in · 4 meetings · span 08:57 – 23:21</p>
+<div class="bar">
+  <div class="bar-pct">72%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 24 Aug: 72 percent BA, 40.5 hours total">
+    <div class="seg seg-ba" style="height:72%"><span class="seg-t">29</span></div>
+    <div class="seg seg-pg" style="height:28%"><span class="seg-t">11.5</span></div>
+  </div>
+  <div class="bar-h">40.5h</div>
+  <div class="bar-lbl">24 Aug</div>
 </div>
-</details><details class="day">
-<summary>
-  <span class="dname">Wed 25 Nov</span>
-  <span class="dbar" aria-hidden="true"><span class="sba" style="width:2.6%"></span><span class="spg" style="width:59.0%"></span></span>
-  <span class="dnum"><b class="nba">0.25</b> / <b class="npg">5.75</b> <span class="dim">= 6h</span></span>
-</summary>
-<div class="dbody">
-  <p class="dhead">PG edit morning, then a blank afternoon 13:03 – 16:14.</p>
-  
-  <ol class="tl"><li><span class="tm">09:31</span><span class="chip pg">PG</span><span class="tx"><a class="lk-say" href="https://performance-golf.slack.com/archives/C0BMV8TM5QW/p1795548474996619" target="_blank" rel="noopener">As It Lies pitched for the PG YouTube / app</a> — 75 episodes written, 3 recorded, season out 18 Jan 2027</span></li><li><span class="tm">10:20</span><span class="chip pg">PG</span><span class="tx">Retention robot asked for the Riggs master path and got no answer, so that analysis is still parked</span></li><li><span class="tm">10:29 – 12:52</span><span class="chip pg">PG</span><span class="tx"><b>6 Austin exports</b>: TEN HOLE IN ONES, PICK THE RIGHT CLUB, TEACHING JT, AIM AT YOUR MISS, AIRLINE LOST THE CLUBS, and 11278 NO POWER STEERING (exported without the PG prefix)</span></li><li><span class="tm">11:52</span><span class="chip ba">BA</span><span class="tx">DITL 2 Final Cut project saved</span></li><li><span class="tm">13:00</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=MTU0ZXN1YWptMTZrdnZ2bWJtNTIycGo4aW8gbWlja0BwZXJmb3JtYW5jZWdvbGZ6b25lLmNvbQ&ctz=Europe/London" target="_blank" rel="noopener">FINAL APPROVAL Joe Mayo Internal UGC</a> — tentative, waiting for a link</span></li><li><span class="tm">16:14</span><span class="chip pg">PG</span><span class="tx">5 reels moved into <i>post me</i></span></li><li><span class="tm">16:30</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=MHZ1dTlzYmY3Mmw2aWhtNjIxNGhndHA2aXRfMjAyNjExMjVUMTYzMDAwWiBtaWNrQHBlcmZvcm1hbmNlZ29sZnpvbmUuY29t&ctz=Europe/London" target="_blank" rel="noopener">MW // KR Weekly</a></span></li><li><span class="tm">17:08 / 17:18</span><span class="chip pg">PG</span><span class="tx">21 story cards to the graveyard, replaced by three daily story reminders; Joe Mayo social cuts pushed to Iconik</span></li><li><span class="tm">19:45 – 20:30</span><span class="chip pg">PG</span><span class="tx">PG Claude sessions — last PG trace of the day</span></li></ol>
-  <p class="dtally">6 pieces finished · 3 audio sessions in · 1 meeting · span 09:23 – 20:30</p>
+<div class="bar">
+  <div class="bar-pct">62%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 28 Aug: 62 percent BA, 54.0 hours total">
+    <div class="seg seg-ba" style="height:62%"><span class="seg-t">33.5</span></div>
+    <div class="seg seg-pg" style="height:38%"><span class="seg-t">20.5</span></div>
+  </div>
+  <div class="bar-h">54h</div>
+  <div class="bar-lbl">28 Aug</div>
 </div>
-</details><details class="day">
-<summary>
-  <span class="dname">Thu 26 Nov</span>
-  <span class="dbar" aria-hidden="true"><span class="sba" style="width:41.0%"></span><span class="spg" style="width:12.8%"></span></span>
-  <span class="dnum"><b class="nba">4</b> / <b class="npg">1.25</b> <span class="dim">= 5.25h</span></span>
-</summary>
-<div class="dbody">
-  <p class="dhead">Brixton's hooks and CTAs cut into all 13 door-to-door pieces, out by 11:18.</p>
-  
-  <ol class="tl"><li><span class="tm">08:16 – 08:46</span><span class="chip ba">BA</span><span class="tx">Final Cut tidy-up: old DOD events binned, USA Trip events re-opened</span></li><li><span class="tm">08:23 – 08:26</span><span class="chip pg">PG</span><span class="tx"><a class="lk-say" href="https://performance-golf.slack.com/archives/D0BL947PMB4/p1795681387660109" target="_blank" rel="noopener">“could you tell me more about the Netflix of Golf idea?”</a> — Donnie DM, As It Lies offered as app content</span></li><li><span class="tm">08:48 – 08:52</span><span class="chip ba">BA</span><span class="tx">Brixton's hook/CTA footage pulled into <b>BA-Footage/Getting Uncomfortable Hooks and CTAs</b>, new FCP event <b>DOD Day HOOKS + CTAs</b> with 13 projects</span></li><li><span class="tm">10:24 – 11:18</span><span class="chip ba">BA</span><span class="tx"><b>13 BA exports with hooks + CTAs</b> — the full Carter set re-cut: Angry homeowner, Get away from my door, worst sales pitch, hot dogs to a vegan, $3 chocolate, card trick, mind trick, your shirt, jail tonight, 50k hole in one, bought the house, shark guide, Carter quits</span></li><li><span class="tm">13:14 – 13:31</span><span class="chip pg">PG</span><span class="tx">Organic direct-traffic chart pulled, PG Social Sales doc written in ~/Documents/Claude</span></li><li><span class="tm">16:11 – 16:30</span><span class="chip ba">BA</span><span class="tx"><a class="lk-say" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1795709469668089" target="_blank" rel="noopener">“I'll put some out that PRIMARILY feature you, and save the more collaborative ones for the collab posts.”</a> then asked for drafts of the other YouTube videos</span></li><li><span class="tm">16:27 – 16:33</span><span class="chip ba">BA</span><span class="tx">Shark clip trimmed out of Challenge Day; caption robot finished the last two hook/CTA pieces</span></li><li><span class="tm">20:18 – 20:36</span><span class="chip ba">BA</span><span class="tx">Posting plan reset with Brixton: <a class="lk-say" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1795724956514369" target="_blank" rel="noopener">“1. Yes, I will do this now. 2. that's 1x per day next week. 3. Less output is fine… 4. I will spend Monday turning the other DITL and Sitdown Interview footage into clips”</a></span></li><li><span class="tm">21:07</span><span class="chip pg">PG</span><span class="tx"><b>1 PG export</b>: TEN HOLE IN ONES v2 — the distorted captions fixed and re-rendered</span></li></ol>
-  <p class="dtally">14 pieces finished · 0 audio sessions in · 0 meetings · span 08:16 – 21:07</p>
+<div class="bar">
+  <div class="bar-pct">54%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 02 Sep: 54 percent BA, 23.5 hours total">
+    <div class="seg seg-ba" style="height:54%"><span class="seg-t">12.8</span></div>
+    <div class="seg seg-pg" style="height:46%"><span class="seg-t">10.7</span></div>
+  </div>
+  <div class="bar-h">23.5h</div>
+  <div class="bar-lbl">02 Sep</div>
 </div>
-</details><details class="day">
-<summary>
-  <span class="dname">Fri 27 Nov</span>
-  <span class="dbar" aria-hidden="true"><span class="sba" style="width:15.4%"></span><span class="spg" style="width:25.6%"></span></span>
-  <span class="dnum"><b class="nba">1.5</b> / <b class="npg">2.5</b> <span class="dim">= 4h</span></span>
-</summary>
-<div class="dbody">
-  <p class="dhead">A BA reframe morning, a PG lunchtime, then off at 13:00 for pickups.</p>
-  <p class="dry">Nothing reached EXPORTS today — but 20 Gary Player shorts were rendered into 11 TRIALS and two BA caption versions into CAPTIONS. Real output, filed somewhere the piece ledger doesn't count.</p>
-  <ol class="tl"><li><span class="tm">09:05 – 10:09</span><span class="chip ba">BA</span><span class="tx">BA 11248 <b>$3 chocolate for $30</b> re-cut twice: the phone angle found, Brixton's laugh punched in to 9:16, captions redone — <a class="lk-task" href="https://app.clickup.com/t/86bd64ee9" target="_blank" rel="noopener">v3 then v4 on the same card</a>, both uploaded</span></li><li><span class="tm">10:00</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=uu7vmojhn384tvv51852bo23s4_20261127T100000Z&amp;ctz=Europe/London" target="_blank" rel="noopener">Post to PG Stories (10am)</a> — daily story reminder</span></li><li><span class="tm">10:42 – 10:50</span><span class="chip pg">PG</span><span class="tx">Today's Posts now mirrors itself into the iPhone <b>Photos album</b> — iCloud carries it to the phone, so the daily AirDrop is finished</span></li><li><span class="tm">11:00 – 13:00</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=uug7a4n7itjg3apbdbnt2ahrd0&amp;ctz=Europe/London" target="_blank" rel="noopener">Joe Mayo Short Game 12.1 — clean version + social cuts</a> — Final Cut opened 11:22, nothing exported; <a class="lk-task" href="https://app.clickup.com/t/86bbh7npd" target="_blank" rel="noopener">the card</a> is still <i>to do</i>, 7.5 days late</span></li><li><span class="tm">11:20 – 11:54</span><span class="chip pg">PG</span><span class="tx"><b>Gary Player: audit + 20 captioned shorts</b> rendered to 11 TRIALS/GARY PLAYER (A04 to A26). The Council was called on the direction, and Mick set the rule: “ANYTHING controversial, remove and replace — we want to highlight him positively.”</span></li><li><span class="tm">11:47 – 11:53</span><span class="chip pg">PG</span><span class="tx">Credit audit on the robots, then the standing rule to start a fresh chat per job and seed it “ANNA &gt; …”</span></li><li><span class="tm">12:31</span><span class="chip pg">PG</span><span class="tx">One More Club series copied into the iCloud Photo Library</span></li><li><span class="tm">13:19 – 13:24</span><span class="chip pg">PG</span><span class="tx">Donnie asked for a 15–30 min catch-up; <a class="lk-say" href="https://performance-golf.slack.com/archives/D0BL947PMB4/p1795785892112489" target="_blank" rel="noopener">“Just out to pick up my kids. Can call if you need?”</a> — no call traced after it</span></li><li><span class="tm">13:00</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=_60rj4d1o88ojeb9n6gokcb9k88p3aba270r3gb9h64s3ie1o6513icho8o_20261127T130000Z&amp;ctz=Europe/London" target="_blank" rel="noopener">OOO: Pickups</a> — the Mac goes quiet here</span></li><li><span class="tm">14:00 – 14:45</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=0h71c9dbormmqgp4es47isjpjg&amp;ctz=Europe/London" target="_blank" rel="noopener">BFCM POST 11: Black Friday carousel</a> and <a class="lk-meet" href="https://www.google.com/calendar/event?eid=fa7qd0e0vmhb88iiq5iq13t4kk&amp;ctz=Europe/London" target="_blank" rel="noopener">BFCM STORY 18</a> — <a class="lk-task" href="https://app.clickup.com/t/86bcq573m" target="_blank" rel="noopener">the carousel card</a> is still <i>post me</i> tonight</span></li><li><span class="tm">15:16</span><span class="chip ba">BA</span><span class="tx">Brixton dropped a new YouTube file, “10 things I wish I learned in my 20s” — <a class="lk-say" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1795792616931969" target="_blank" rel="noopener">“Cannot wait to get some good clips together.”</a></span></li><li><span class="tm">18:03 – 18:04</span><span class="chip ba">BA</span><span class="tx"><a class="lk-say" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1795802648440619" target="_blank" rel="noopener">“I’ll edit them up and then you go through and intro each one, and add a lesson/CTA on the end and then I’ll combine it all and schedule for next week.”</a> Two cards opened: <a class="lk-task" href="https://app.clickup.com/t/86bd79yc6" target="_blank" rel="noopener">Cut 1</a> and <a class="lk-task" href="https://app.clickup.com/t/86bd7a2hq" target="_blank" rel="noopener">Cut 2</a></span></li></ol>
-  <p class="dtally">0 pieces into EXPORTS · 20 Gary Player shorts + 2 BA recuts elsewhere · 0 audio sessions · span 09:05 – 18:04</p>
+<div class="bar">
+  <div class="bar-pct">46%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 10 Sep: 46 percent BA, 25.0 hours total">
+    <div class="seg seg-ba" style="height:46%"><span class="seg-t">11.5</span></div>
+    <div class="seg seg-pg" style="height:54%"><span class="seg-t">13.5</span></div>
+  </div>
+  <div class="bar-h">25h</div>
+  <div class="bar-lbl">10 Sep</div>
 </div>
-</details><details class="day">
-<summary>
-  <span class="dname">Sat 28 Nov</span>
-  <span class="dbar" aria-hidden="true"><span class="sba" style="width:0%"></span><span class="spg" style="width:2.6%"></span></span>
-  <span class="dnum"><b class="nba">0</b> / <b class="npg">0.25</b> <span class="dim">= 0.25h</span></span>
-</summary>
-<div class="dbody">
-  <p class="dhead">A day off, bar one fifteen-minute fix at teatime.</p>
-  <p class="dry">No file reached EXPORTS and no audio came in &mdash; the second dry day running. The drive was mounted and read tonight, so this is a quiet Saturday, not missing data.</p>
-  <ol class="tl"><li><span class="tm">07:18 / 15:18</span><span class="chip pg">PG</span><span class="tx">The credit guard asked twice more for the robot pause list to be applied &mdash; <a class="lk-say" href="https://performance-golf.slack.com/archives/D0B8Y0BRMUM/p1795850307945389" target="_blank" rel="noopener">&ldquo;88% used, 3 days left&hellip; nothing is paused yet&rdquo;</a>. Robot work, not Mick&rsquo;s hours.</span></li><li><span class="tm">10:00 / 14:00 / 20:00</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=uu7vmojhn384tvv51852bo23s4_20261128T100000Z&amp;ctz=Europe/London" target="_blank" rel="noopener">Post to PG Stories</a> &mdash; the three daily story reminders. The 2pm BFCM post and story are both still on the RS1 hold.</span></li><li><span class="tm">18:31 &ndash; 18:46</span><span class="chip pg">PG</span><span class="tx"><b>&ldquo;Some clips are missing from today&rsquo;s batch.&rdquo;</b> Mick checked the posting folder himself. The sync had been failing on any export with <b>[SYNCED]</b> in its name &mdash; the brackets were read as a filename pattern, so those files were silently skipped. Fixed, and <a class="lk-task" href="https://app.clickup.com/t/86bd6v71p" target="_blank" rel="noopener">Reel | TEACHING JT A BRITISH ACCENT</a> put back into Today&rsquo;s Posts and the Photos album.</span></li><li><span class="tm">18:46</span><span class="chip pg">PG</span><span class="tx">Left standing: <a class="lk-task" href="https://app.clickup.com/t/86bd74e2x" target="_blank" rel="noopener">Story | SELL — 357 · Nov 28</a> has no image and no Iconik link on the card or the drive, so today&rsquo;s sell story could not be built at all.</span></li><li><span class="tm">19:15</span><span class="chip pg">PG</span><span class="tx">Robots marked two of Friday&rsquo;s slipped reels posted &mdash; the Grant Horvat bank clip and the Crandon 357 guess-the-tee-shot.</span></li></ol>
-  <p class="dtally">0 pieces finished · 0 audio sessions in · 0 meetings · one human touch, 18:31 &ndash; 18:46</p>
+<div class="bar">
+  <div class="bar-pct">29%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 20 Sep: 29 percent BA, 44.5 hours total">
+    <div class="seg seg-ba" style="height:29%"><span class="seg-t">13</span></div>
+    <div class="seg seg-pg" style="height:71%"><span class="seg-t">31.5</span></div>
+  </div>
+  <div class="bar-h">44.5h</div>
+  <div class="bar-lbl">20 Sep</div>
 </div>
-</details><details class="day" open>
-<summary>
-  <span class="dname">Sun 29 Nov</span>
-  <span class="dbar" aria-hidden="true"><span class="sba" style="width:0%"></span><span class="spg" style="width:0%"></span></span>
-  <span class="dnum"><b class="nba">0</b> / <b class="npg">0</b> <span class="dim">= 0h</span></span>
-</summary>
-<div class="dbody">
-  <p class="dhead">A genuine zero &mdash; the first completely empty day on this ledger.</p>
-  <p class="dry">No human prompt in any Claude session at any hour, no Slack from Mick, no meeting, no Final Cut, no download, no file to the drive, no commit. Every trace on the Mac today was a scheduled job. This is a measured zero, not a hole in the data.</p>
-  <ol class="tl"><li><span class="tm">04:00</span><span class="chip pg">PG</span><span class="tx">Four PG slots came due with nobody at the desk: <a class="lk-task" href="https://app.clickup.com/t/86bd6v71m" target="_blank" rel="noopener">Reel | PICK THE RIGHT CLUB AND SWING LIKE SHIT</a>, <a class="lk-task" href="https://app.clickup.com/t/86bcx512q" target="_blank" rel="noopener">Reel | SF2 ELIMINATE RIGHT</a>, <a class="lk-task" href="https://app.clickup.com/t/86bcxm99u" target="_blank" rel="noopener">Reel | Quote over B-roll &middot; FIXIN&rsquo; Ed Reed</a> and <a class="lk-task" href="https://app.clickup.com/t/86bd74e51" target="_blank" rel="noopener">Story | SELL &mdash; RS1 &middot; Nov 29</a>. All four are still <i>post me</i> tonight.</span></li><li><span class="tm">04:00</span><span class="chip ba">BA</span><span class="tx"><a class="lk-task" href="https://app.clickup.com/t/86bd64ey5" target="_blank" rel="noopener">Knocked on the door bought the house</a> came due on Brixton&rsquo;s calendar and is still <i>approved to publish</i>.</span></li><li><span class="tm">07:18</span><span class="chip pg">PG</span><span class="tx">Credit guard, fourth ask: <a class="lk-say" href="https://performance-golf.slack.com/archives/D0B8Y0BRMUM/p1795936703116589" target="_blank" rel="noopener">&ldquo;94% used, 2 days left&hellip; the app won&rsquo;t let me change schedules on my own&rdquo;</a>. Robot work, not Mick&rsquo;s hours.</span></li><li><span class="tm">07:21</span><span class="chip pg">PG</span><span class="tx"><a class="lk-say" href="https://performance-golf.slack.com/archives/D0B8Y0BRMUM/p1795936908984869" target="_blank" rel="noopener">Six trial results flipped overnight</a> &mdash; the <a class="lk-task" href="https://app.clickup.com/t/86bcq6ktz" target="_blank" rel="noopener">357 Super 7-Wood weekly carousel</a> went to <b>Win: Views</b>, the <a class="lk-task" href="https://app.clickup.com/t/86bd1bj5z" target="_blank" rel="noopener">SF2 &ldquo;won&rsquo;t solve it&rdquo; recut</a> was killed.</span></li><li><span class="tm">10:00 / 14:00 / 20:00</span><span class="chip pg">PG</span><span class="tx"><a class="lk-meet" href="https://www.google.com/calendar/event?eid=uu7vmojhn384tvv51852bo23s4_20261129T100000Z&amp;ctz=Europe/London" target="_blank" rel="noopener">Post to PG Stories</a> &mdash; the three daily story reminders, plus <a class="lk-meet" href="https://www.google.com/calendar/event?eid=t01aa5aq630n97mo6d0fht506s&amp;ctz=Europe/London" target="_blank" rel="noopener">BFCM STORY 20: stock up iON+</a> at 11:30.</span></li><li><span class="tm">15:18</span><span class="chip pg">PG</span><span class="tx">Credit guard, fifth ask: <a class="lk-say" href="https://performance-golf.slack.com/archives/D0B8Y0BRMUM/p1795965501570759" target="_blank" rel="noopener">&ldquo;97% used, 1d 22h left&hellip; RED level&rdquo;</a>. Still nothing paused.</span></li><li><span class="tm">through the evening</span><span class="chip pg">PG</span><span class="tx">Robots only: the Iconik drain, IG&nbsp;&rarr;&nbsp;TikTok, Anna&rsquo;s Dressing Room run, the Gabriel watch, trial recuts and the BA posted-keeper. <a class="lk-task" href="https://app.clickup.com/t/86bcq573m" target="_blank" rel="noopener">Caro | BFCM #11</a> reached <i>the grid</i> and <a class="lk-task" href="https://app.clickup.com/t/86bd6a1df" target="_blank" rel="noopener">BA CD01</a> went live across these two days.</span></li></ol>
-  <p class="dtally">0 pieces finished &middot; 0 audio sessions in &middot; 0 meetings &middot; no human input at any hour</p>
+<div class="bar">
+  <div class="bar-pct">17%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 27 Sep: 17 percent BA, 23.0 hours total">
+    <div class="seg seg-ba" style="height:17%"><span class="seg-t">4</span></div>
+    <div class="seg seg-pg" style="height:83%"><span class="seg-t">19</span></div>
+  </div>
+  <div class="bar-h">23h</div>
+  <div class="bar-lbl">27 Sep</div>
 </div>
-</details></div>
+<div class="bar">
+  <div class="bar-pct">30%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 04 Oct: 30 percent BA, 47.0 hours total">
+    <div class="seg seg-ba" style="height:30%"><span class="seg-t">14</span></div>
+    <div class="seg seg-pg" style="height:70%"><span class="seg-t">33</span></div>
+  </div>
+  <div class="bar-h">47h</div>
+  <div class="bar-lbl">04 Oct</div>
+</div>
+<div class="bar">
+  <div class="bar-pct">33%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 11 Oct: 33 percent BA, 47.5 hours total">
+    <div class="seg seg-ba" style="height:33%"><span class="seg-t">15.5</span></div>
+    <div class="seg seg-pg" style="height:67%"><span class="seg-t">32</span></div>
+  </div>
+  <div class="bar-h">47.5h</div>
+  <div class="bar-lbl">11 Oct</div>
+</div>
+<div class="bar">
+  <div class="bar-pct">31%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 18 Oct: 31 percent BA, 36.0 hours total">
+    <div class="seg seg-ba" style="height:31%"><span class="seg-t">11</span></div>
+    <div class="seg seg-pg" style="height:69%"><span class="seg-t">25</span></div>
+  </div>
+  <div class="bar-h">36h</div>
+  <div class="bar-lbl">18 Oct</div>
+</div>
+<div class="bar">
+  <div class="bar-pct">34%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 25 Oct: 34 percent BA, 46.25 hours total">
+    <div class="seg seg-ba" style="height:34%"><span class="seg-t">15.75</span></div>
+    <div class="seg seg-pg" style="height:66%"><span class="seg-t">30.5</span></div>
+  </div>
+  <div class="bar-h">46.25h</div>
+  <div class="bar-lbl">25 Oct</div>
+</div>
+<div class="bar">
+  <div class="bar-pct">24%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 01 Nov: 24 percent BA, 42.25 hours total">
+    <div class="seg seg-ba" style="height:24%"><span class="seg-t">10.25</span></div>
+    <div class="seg seg-pg" style="height:76%"><span class="seg-t">32</span></div>
+  </div>
+  <div class="bar-h">42.25h</div>
+  <div class="bar-lbl">01 Nov</div>
+</div>
+<div class="bar">
+  <div class="bar-pct">32%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 08 Nov: 32 percent BA, 35.5 hours total">
+    <div class="seg seg-ba" style="height:32%"><span class="seg-t">11.25</span></div>
+    <div class="seg seg-pg" style="height:68%"><span class="seg-t">24.25</span></div>
+  </div>
+  <div class="bar-h">35.5h</div>
+  <div class="bar-lbl">08 Nov</div>
+</div>
+<div class="bar">
+  <div class="bar-pct">24%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 15 Nov: 24 percent BA, 43.0 hours total">
+    <div class="seg seg-ba" style="height:24%"><span class="seg-t">10.5</span></div>
+    <div class="seg seg-pg" style="height:76%"><span class="seg-t">32.5</span></div>
+  </div>
+  <div class="bar-h">43h</div>
+  <div class="bar-lbl">15 Nov</div>
+</div>
+<div class="bar">
+  <div class="bar-pct">34%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 22 Nov: 34 percent BA, 8.0 hours total">
+    <div class="seg seg-ba" style="height:34%"><span class="seg-t">2.75</span></div>
+    <div class="seg seg-pg" style="height:66%"><span class="seg-t">5.25</span></div>
+  </div>
+  <div class="bar-h">8h</div>
+  <div class="bar-lbl">22 Nov</div>
+</div>
+<div class="bar">
+  <div class="bar-pct">39%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 29 Nov: 39 percent BA, 33.75 hours total">
+    <div class="seg seg-ba" style="height:39%"><span class="seg-t">13</span></div>
+    <div class="seg seg-pg" style="height:61%"><span class="seg-t">20.75</span></div>
+  </div>
+  <div class="bar-h">33.75h</div>
+  <div class="bar-lbl">29 Nov</div>
+</div>
+<div class="bar is-now">
+  <div class="bar-pct">78%</div>
+  <div class="bar-stack" role="img" aria-label="Week to 01 Dec: 78 percent BA, 9.25 hours total">
+    <div class="seg seg-ba" style="height:78%"><span class="seg-t">7.25</span></div>
+    <div class="seg seg-pg" style="height:22%"><span class="seg-t">2</span></div>
+  </div>
+  <div class="bar-h">9.25h</div>
+  <div class="bar-lbl">01 Dec</div>
+</div>
+    </div>
+    <p class="legend">
+      <span><span class="sw" style="background:var(--ba)"></span>BA hours</span>
+      <span><span class="sw" style="background:var(--pg)"></span>PG hours</span>
+      <span><span class="sw" style="background:var(--pg);opacity:.5"></span>Dashed line = the 30% BA target</span>
+      <span>Red outline = this week</span>
+    </p>
+  </div>
+  <p class="eyebrow">Sep 20 and Oct 4 cleared the bar at 29% and 30%. Nothing since has, and the last four readings run 24, 32, 39, 78.</p>
 </section>
 
 <section>
-  <h2>Past due right now</h2>
-  <p class="mut" style="margin-top:4px;font-size:13.5px">Fourteen cards in live lanes, worst first &mdash; one fewer than last night. <a class="lk-task" href="https://app.clickup.com/t/86bcq573m" target="_blank" rel="noopener">BFCM #11</a> and <a class="lk-task" href="https://app.clickup.com/t/86bd6v71p" target="_blank" rel="noopener">TEACHING JT</a> cleared over the weekend, and so did <a class="lk-task" href="https://app.clickup.com/t/86bd6a1df" target="_blank" rel="noopener">BA CD01</a>; Sunday&rsquo;s own three reels and the RS1 sell story went past due instead. Eleven are PG, three BA. Trialed, grid and graveyard cards are excluded: their dates are posting slots already judged, not debts.</p>
-  <ul class="odl" style="margin-top:12px"><li class="od"><span class="odd">9.5d</span><span class="chip pg">PG</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bbh7npd" target="_blank" rel="noopener">SOCIAL | Cleaned Version + Production &mdash; Joe Mayo Short Game 12.1</a></span><span class="ods">to do</span><span class="odw">Friday&rsquo;s two-hour block passed with Final Cut open and nothing exported. Nine and a half days late, with a holiday week next.</span></li><li class="od"><span class="odd">9.4d</span><span class="chip pg">PG</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bbhvj38" target="_blank" rel="noopener">Joe Mayo | Social Media Strategy &amp; Launch Plan</a></span><span class="ods">ready</span><span class="odw">Launch is Tue 15 Dec. This plan gates everything else in it.</span></li><li class="od"><span class="odd">4.5d</span><span class="chip pg">PG</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bcbck4b" target="_blank" rel="noopener">Joe Mayo | YouTube &mdash; Cutdowns for Paid + Organic</a></span><span class="ods">Open</span><span class="odw">Needs the clean version above before it can start. Third Joe Mayo card in a row.</span></li><li class="od"><span class="odd">3.7d</span><span class="chip ba">BA</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bd64eer" target="_blank" rel="noopener">I go to jail tonight pitch</a></span><span class="ods">approved to publish</span><span class="odw">Cut Monday, approved, dated Wednesday, still unposted. Thursday&rsquo;s cadence reset is why it waited, but the date stayed on the card.</span></li><li class="od"><span class="odd">2.7d</span><span class="chip pg">PG</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bd6v71q" target="_blank" rel="noopener">Reel | AIM AT YOUR MISS &mdash; THE SHOT CONE</a></span><span class="ods">post me</span><span class="odw">Exported Wednesday 11:54, slot was Friday 04:00. Third night waiting.</span></li><li class="od"><span class="odd">2.7d</span><span class="chip pg">PG</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bd1q5ec" target="_blank" rel="noopener">Reel | Recut &middot; RS1 McGINLEY &mdash; 3 FACTORS FOR PUTTING &middot; v2</a></span><span class="ods">post me</span><span class="odw">Same Friday slot, same outcome.</span></li><li class="od"><span class="odd">2.7d</span><span class="chip ba">BA</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bd5631x" target="_blank" rel="noopener">11.19.26 Video 4 &mdash; Dig Your Well</a></span><span class="ods">approved to publish</span><span class="odw">On Brixton&rsquo;s calendar, not Mick&rsquo;s. Third night past its date.</span></li><li class="od"><span class="odd">1.7d</span><span class="chip pg">PG</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bd74e2x" target="_blank" rel="noopener">Story | SELL &mdash; 357 &middot; Nov 28</a></span><span class="ods">post me</span><span class="odw">No asset exists &mdash; no image on the card, no Iconik link, nothing on the drive. Late because it was never made.</span></li><li class="od"><span class="odd">1.7d</span><span class="chip pg">PG</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bd0vxkk" target="_blank" rel="noopener">Reel | Quote over B-roll &middot; FIXIN&rsquo; Pat Peterson &middot; the root flaw &middot; v1</a></span><span class="ods">post me</span><span class="odw">Saturday&rsquo;s slot, nobody at the desk.</span></li><li class="od"><span class="odd">0.7d</span><span class="chip pg">PG</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bd74e51" target="_blank" rel="noopener">Story | SELL &mdash; RS1 &middot; Nov 29</a></span><span class="ods">post me</span><span class="odw">Today&rsquo;s sell story. The daily sell run has now missed two days back to back.</span></li><li class="od"><span class="odd">0.7d</span><span class="chip pg">PG</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bd6v71m" target="_blank" rel="noopener">Reel | PICK THE RIGHT CLUB AND SWING LIKE SHIT</a></span><span class="ods">post me</span><span class="odw">Exported Wednesday, dated today, unposted.</span></li><li class="od"><span class="odd">0.7d</span><span class="chip pg">PG</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bcxm99u" target="_blank" rel="noopener">Reel | Quote over B-roll &middot; FIXIN&rsquo; Ed Reed &middot; the secret to golf &middot; v1</a></span><span class="ods">post me</span><span class="odw">Ready in <i>post me</i>, dated today.</span></li><li class="od"><span class="odd">0.7d</span><span class="chip pg">PG</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bcx512q" target="_blank" rel="noopener">Reel | SF2 ELIMINATE RIGHT</a></span><span class="ods">post me</span><span class="odw">Ready in <i>post me</i>, dated today.</span></li><li class="od"><span class="odd">0.7d</span><span class="chip ba">BA</span><span class="odn"><a class="lk-task" href="https://app.clickup.com/t/86bd64ey5" target="_blank" rel="noopener">Knocked on the door bought the house</a></span><span class="ods">approved to publish</span><span class="odw">Next of the door-to-door set to come due.</span></li></ul>
-  <p class="mut" style="margin-top:12px;font-size:13px">Three BA cards carried on last night&rsquo;s list sit outside the live lanes and are not counted above: <a class="lk-task" href="https://app.clickup.com/t/86bbqzj8t" target="_blank" rel="noopener">Brixton looking at phone intros</a> 82d (<i>future content ideas</i>) &middot; <a class="lk-task" href="https://app.clickup.com/t/86bcfwjyz" target="_blank" rel="noopener">Brixton E-Foil Series (*ONGOING*)</a> 31d (<i>future content ideas</i>) &middot; <a class="lk-task" href="https://app.clickup.com/t/86bbmdwd6" target="_blank" rel="noopener">ACC Remix | 02 &mdash; Davante Adams &mdash; the hum</a> 17d (<i>approved, on hold</i>). Nothing moved on any of them this week.</p>
-  <p class="mut" style="margin-top:10px;font-size:13px">Behind those, 14 BA cards sit in <i>blocked</i> with dates 89&ndash;177 days old and have not moved in months: <a class="lk-task" href="https://app.clickup.com/t/86b9zmvcd" target="_blank" rel="noopener">MJ vid Dwight what&rsquo;s the grind</a> 177d &middot; <a class="lk-task" href="https://app.clickup.com/t/86baaxqdp" target="_blank" rel="noopener">Hum Fairway Clip</a> 175d &middot; <a class="lk-task" href="https://app.clickup.com/t/86b9f4h8c" target="_blank" rel="noopener">Exercise vs Practice &middot; Hank Haney x Brx</a> 175d &middot; <a class="lk-task" href="https://app.clickup.com/t/86b9yv48t" target="_blank" rel="noopener">Trial 1 MJ private course</a> 168d &middot; <a class="lk-task" href="https://app.clickup.com/t/86bahygd9" target="_blank" rel="noopener">4 APP CLIPS (ADAR)</a> 160d &middot; <a class="lk-task" href="https://app.clickup.com/t/86b9xg5x6" target="_blank" rel="noopener">Brixton Bunker Practice Pressure</a> 154d &middot; <a class="lk-task" href="https://app.clickup.com/t/86bae9zma" target="_blank" rel="noopener">Your Wrong About Your Flaw</a> 146d &middot; <a class="lk-task" href="https://app.clickup.com/t/86bamabp7" target="_blank" rel="noopener">pg1-0014-v0001-v0005</a> 144d &middot; <a class="lk-task" href="https://app.clickup.com/t/86bb7qbwx" target="_blank" rel="noopener">BLIND STRIPE (3)</a> 112d &middot; <a class="lk-task" href="https://app.clickup.com/t/86bbb8eaa" target="_blank" rel="noopener">8.8 | STACK THE HABIT</a> 111d &middot; <a class="lk-task" href="https://app.clickup.com/t/86bbcupv6" target="_blank" rel="noopener">how short can you hit the ball</a> 110d &middot; <a class="lk-task" href="https://app.clickup.com/t/86bbf1t0c" target="_blank" rel="noopener">Can my exec assistant beat me</a> 96d &middot; <a class="lk-task" href="https://app.clickup.com/t/86bbe26z0" target="_blank" rel="noopener">AI APP REVEAL</a> 90d. They are the oldest debt anywhere on either board.</p>
+  <div class="sec-head">
+    <h2>Day by day</h2>
+    <span class="eyebrow">Every day opens into its own timeline &mdash; no scrolling past anything</span>
+  </div>
+<details class="day">
+<summary>
+  <div class="d-head">
+    <span class="d-name">Mon 30 Nov</span>
+    <span class="d-hrs"><strong>8.5h</strong> &middot; 76% BA</span>
+  </div>
+  <div class="d-bar" style="--w:94%">
+    <span class="d-seg d-ba" style="flex:6.5"></span>
+    <span class="d-seg d-pg" style="flex:2.0"></span>
+  </div>
+  <p class="d-note">Last working day before leave, and a BA day end to end. Four hours of PG review blocks were booked and produced nothing; the eleven exports and the whole YouTube-launch plan were BA.</p>
+</summary>
+<ol class="tl">
+<li><span class="t">09:00</span><span class="chip chip-pg">PG</span><span class="e"><a class="l-meet" href="https://www.google.com/calendar/event?eid=aGhtbGRwdDllODRoMXBramgwcTV2cDg4ZWcgbWlja0BwZXJmb3JtYW5jZWdvbGZ6b25lLmNvbQ&ctz=Europe/London">REVIEW | I Played Gary Player in a Match V1</a> &mdash; booked 2h hold, nothing produced</span></li>
+<li><span class="t">10:00</span><span class="chip chip-pg">PG</span><span class="e">Post to PG Stories (daily reminder)</span></li>
+<li><span class="t">10:29</span><span class="chip chip-ba">BA</span><span class="e">21 FCPXMLs built for the <strong>BA 10 Things / 20s</strong> set &mdash; <code>BA-20s-FCPXML</code>, clips 11316&ndash;11335</span></li>
+<li><span class="t">10:32</span><span class="chip chip-ba">BA</span><span class="e">Final Cut event <em>Bolton Same Theory</em> touched</span></li>
+<li><span class="t">11:00</span><span class="chip chip-pg">PG</span><span class="e"><a class="l-meet" href="https://www.google.com/calendar/event?eid=bmQxbzZva2IzbmQ4OTkycDh2cWpya3M0NW8gbWlja0BwZXJmb3JtYW5jZWdvbGZ6b25lLmNvbQ&ctz=Europe/London">FINAL APPROVAL | I Played Gary Player in a Match</a> &mdash; booked 2h hold, nothing produced</span></li>
+<li><span class="t">11:27</span><span class="chip chip-ba">BA</span><span class="e"><a class="l-slack" href="https://performance-golf.slack.com/archives/D0BHT82UJKU/p1796038030986709">&ldquo;Are YOU closing Approved To Publish posts? Or should I do them?&rdquo;</a> &mdash; Morgan: <em>&ldquo;You should close them once posted&rdquo;</em></span></li>
+<li><span class="t">11:29</span><span class="chip chip-ba">BA</span><span class="e"><a class="l-slack" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1796038177349609">&ldquo;I think we should also announce the Youtube channel on socials and start promoting it&rdquo;</a></span></li>
+<li><span class="t">11:39</span><span class="chip chip-ba">BA</span><span class="e"><a class="l-slack" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1796038787555289">&ldquo;Let&rsquo;s make hundreds of versions of this&hellip;&rdquo;</a> &mdash; 8 hooks, 4 story beats, 5 CTAs for the channel launch</span></li>
+<li><span class="t">12:17</span><span class="chip chip-pg">PG</span><span class="e"><a class="l-slack" href="https://performance-golf.slack.com/archives/D0BKRTYULNM/p1796041070411559">&ldquo;Shawne! Can I order some more clubs please?&rdquo;</a> &mdash; 2&times;RS1 (34 + 35, rubber pistol) and more balls, through 13:05</span></li>
+<li><span class="t">12:44</span><span class="chip chip-ba">BA</span><span class="e">Final Cut scene-detect pass</span></li>
+<li><span class="t">13:34</span><span class="chip chip-ba">BA</span><span class="e"><strong>11 BA exports</strong> &mdash; BA 11316 COLD CALLS &hellip; BA 11328 THE TOM BRADY EFFECT, 13:34&ndash;13:38</span></li>
+<li><span class="t">13:55</span><span class="chip chip-ba">BA</span><span class="e"><a class="l-slack" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1796046917093309">&ldquo;And I&rsquo;m uploading some clips from the 10 things video now&mdash; just need Hooks and CTAs on each&rdquo;</a></span></li>
+<li><span class="t">13:59</span><span class="chip chip-ba">BA</span><span class="e"><a class="l-slack" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1796047162463119">&ldquo;I feel like we have heard this story before&hellip; you need to find a new angle&rdquo;</a></span></li>
+<li><span class="t">14:01</span><span class="chip chip-ba">BA</span><span class="e"><a class="l-slack" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1796047276272969">&ldquo;let&rsquo;s have EACH LINE be a new shot/angle/delivery. Like we did with the efoil stuff.&rdquo;</a></span></li>
+<li><span class="t">14:00</span><span class="chip chip-pg">PG</span><span class="e"><a class="l-meet" href="https://www.google.com/calendar/event?eid=NjVrcWd1cWdwcjV1aGxtZ2VwZ200OGcwN2ZfMjAyNjExMzBUMTQwMDAwWiBtaWNrQHBlcmZvcm1hbmNlZ29sZnpvbmUuY29t&ctz=Europe/London">Social Alignment Meeting</a> &mdash; <strong>declined</strong>, not counted</span></li>
+<li><span class="t">14:26</span><span class="chip chip-ba">BA</span><span class="e"><a class="l-slack" href="https://performance-golf.slack.com/archives/D0BHT82UJKU/p1796048789995699">&ldquo;my Claude ran out&hellip; Doesn&rsquo;t refresh until tomorrow PM&hellip; And then I&rsquo;m on annual leave&rdquo;</a></span></li>
+<li><span class="t">15:49</span><span class="chip chip-ba">BA</span><span class="e">Keffer DM: Jasper off the Brixton project, pushing to get Morgan off it too, and quoted this ledger &mdash; <em>&ldquo;32, 34, 39 last 3 weeks&rdquo;</em> (15:49&ndash;15:57)</span></li>
+<li><span class="t">17:39</span><span class="chip chip-none">&mdash;</span><span class="e">Last human trace on the Mac (desktop screenshot)</span></li>
+<li><span class="t">19:30</span><span class="chip chip-pg">PG</span><span class="e"><a class="l-meet" href="https://www.google.com/calendar/event?eid=MmlxNWg0M2wxN2ZvODBmdmlub2g4Y2hycWMgbWlja0BwZXJmb3JtYW5jZWdvbGZ6b25lLmNvbQ&ctz=Europe/London">BFCM POST 13: CYBER MONDAY carousel</a> &mdash; <strong>did not go out</strong>; <a class="l-task" href="https://app.clickup.com/t/86bcq573r">Caro | BFCM #13</a> is still in post me</span></li>
+</ol>
+<p class="tally"><strong>11 pieces finished</strong> &middot; 0 audio sessions &middot; 2 booked PG blocks, both unproductive &middot; 1 meeting declined &middot; span 09:00&ndash;17:39 (8h 39m)</p>
+</details>
+<details class="day dry">
+<summary>
+  <div class="d-head">
+    <span class="d-name">Tue 1 Dec</span>
+    <span class="d-hrs"><strong>0.75h</strong> &middot; 100% BA</span>
+  </div>
+  <div class="d-bar" style="--w:8%">
+    <span class="d-seg d-ba" style="flex:0.75"></span>
+    <span class="d-seg d-pg" style="flex:0.001"></span>
+  </div>
+  <p class="d-note"><strong>Zero exports.</strong> One short BA conversation with Brixton and nothing else by hand. The three meetings on today’s calendar all fall after this measurement; leave starts tomorrow.</p>
+</summary>
+<ol class="tl">
+<li><span class="t">10:00</span><span class="chip chip-pg">PG</span><span class="e"><a class="l-meet" href="https://www.google.com/calendar/event?eid=YmNqa2w2NmlqaWlqanFvdG9raHBwdmNpanMgbWlja0BwZXJmb3JtYW5jZWdvbGZ6b25lLmNvbQ&ctz=Europe/London">BFCM: build carousels 14 and 15</a> &mdash; booked 3h, nothing built by hand</span></li>
+<li><span class="t">13:00</span><span class="chip chip-pg">PG</span><span class="e">Two grey holds: 357 + SF2 final approvals, still waiting on an edit link</span></li>
+<li><span class="t">13:40</span><span class="chip chip-ba">BA</span><span class="e"><a class="l-slack" href="https://performance-golf.slack.com/archives/D0BE1AMGSL9/p1796132458000">&ldquo;I&rsquo;ll get to any new edits when I&rsquo;m back in the office next week.&rdquo;</a></span></li>
+<li><span class="t">14:29</span><span class="chip chip-ba">BA</span><span class="e"><a class="l-slack" href="https://performance-golf.slack.com/archives/D0BE1AMGSL9/p1796135383000">&ldquo;I will be posting whilst I&rsquo;m away- if he agrees to collab, I will tag him as a collaborator when I post.&rdquo;</a></span></li>
+<li><span class="t">14:30</span><span class="chip chip-ba">BA</span><span class="e"><a class="l-slack" href="https://performance-golf.slack.com/archives/D0BE1AMGSL9/p1796135435000">&ldquo;We are just building intrigue - and utilising Carter&rsquo;s audience&hellip;&rdquo; / &ldquo;did you record the promo stuff?&rdquo;</a></span></li>
+<li><span class="t">14:58</span><span class="chip chip-none">&mdash;</span><span class="e">Robots only from here: Gary Player trial folders shuffled, monthly Finder tidy built the <code>12 DECEMBER</code> folders at 15:00, IG pull 15:17</span></li>
+<li><span class="t">21:00</span><span class="chip chip-pg">PG</span><span class="e"><a class="l-meet" href="https://www.google.com/calendar/event?eid=NzFxZjZiNzIzcGg2YmQwNDZjM3U1dmdvNGRfMjAyNjEyMDFUMTYwMDAwWiBtaWNrQHBlcmZvcm1hbmNlZ29sZnpvbmUuY29t&ctz=Europe/London">Organic Team Weekly Sync</a> &mdash; after measurement</span></li>
+<li><span class="t">22:30</span><span class="chip chip-pg">PG</span><span class="e"><a class="l-meet" href="https://www.google.com/calendar/event?eid=MDQ5ZXVsbGQ4MnVwZGVndmEzZ2dwYW12dTJfMjAyNjEyMDFUMTYzMDAwWiBtaWNrQHBlcmZvcm1hbmNlZ29sZnpvbmUuY29t&ctz=Europe/London">STANDING CREATIVE</a> &mdash; after measurement</span></li>
+<li><span class="t">01:00</span><span class="chip chip-pg">PG</span><span class="e"><a class="l-meet" href="https://www.google.com/calendar/event?eid=MXVxNThqZjRvdDgxbTlxNWQ1cDF2M2dscXRfMjAyNjEyMDFUMTgwMDAwWiBtaWNrQHBlcmZvcm1hbmNlZ29sZnpvbmUuY29t&ctz=Europe/London">BFCM 2026 | Weekly Performance Check-In</a> &mdash; after measurement</span></li>
+</ol>
+<p class="tally"><strong>0 pieces finished</strong> &middot; 0 audio sessions &middot; 0 commits &middot; 0 tasks closed &middot; span 13:40&ndash;14:31 (51m), measured to 15:21</p>
+</details>
 </section>
 
 <section>
-  <h2>What falls due next</h2>
-  <p class="mut" style="margin-top:4px;font-size:13.5px">Mick is in Wales from tomorrow until about 6 Dec, so everything below lands while he is out.</p>
-  <ul class="nxl" style="margin-top:12px"><li><span class="nw">Mon 30, 04:00</span><span class="chip pg">PG</span><span class="nn"><a class="lk-task" href="https://app.clickup.com/t/86bcq573r" target="_blank" rel="noopener">Caro | BFCM #13 &mdash; Cyber Monday: PG1 at $99</a></span><span class="nnote">Needs the same slide 04 RS1 fix as #11 ($349, was $399, 34&Prime;/35&Prime; only, &ldquo;Limited time&rdquo;). RS1 is confirmed staying on.</span></li><li><span class="nw">Mon 30, 04:00</span><span class="chip pg">PG</span><span class="nn"><a class="lk-task" href="https://app.clickup.com/t/86bd74e6e" target="_blank" rel="noopener">Story | SELL &mdash; 357 &middot; Nov 30</a></span><span class="nnote">Third sell story in a row with nobody home.</span></li><li><span class="nw">Mon 30, 04:00</span><span class="chip pg">PG</span><span class="nn"><a class="lk-task" href="https://app.clickup.com/t/86bd1bhy9" target="_blank" rel="noopener">Reel | Recut &middot; MCGINLEY DESTRUCTIVE WEIGHTING</a></span><span class="nnote">One of three PG reels dated Monday &mdash; <a class="lk-task" href="https://app.clickup.com/t/86bd1bg31" target="_blank" rel="noopener">the Q Frankie recut</a> and <a class="lk-task" href="https://app.clickup.com/t/86bd0vyc0" target="_blank" rel="noopener">the Roger bank clip</a> are the others.</span></li><li><span class="nw">Mon 30, 10:00</span><span class="chip pg">PG</span><span class="nn"><a class="lk-task" href="https://app.clickup.com/t/86bd50ap0" target="_blank" rel="noopener">Review | 01 &ldquo;I have a club for that&rdquo; (357)</a></span><span class="nnote">Two edit reviews land the same hour &mdash; <a class="lk-task" href="https://app.clickup.com/t/86bd50anr" target="_blank" rel="noopener">02 Shrinking Fairway (SF2)</a> is the other. Day one of Wales.</span></li><li><span class="nw">Tue 1 Dec</span><span class="chip ba">BA</span><span class="nn"><a class="lk-task" href="https://app.clickup.com/t/86bd64eek" target="_blank" rel="noopener">Give me your shirt as payment</a></span><span class="nnote">With <a class="lk-task" href="https://app.clickup.com/t/86bd64eee" target="_blank" rel="noopener">Card trick on Italian tourists</a> the same day, then one more BA card on each of 2, 3 and 4 Dec.</span></li><li><span class="nw">Tue 1 Dec</span><span class="chip pg">PG</span><span class="nn"><a class="lk-task" href="https://app.clickup.com/t/86bcq573v" target="_blank" rel="noopener">Caro | BFCM #14</a> and <a class="lk-task" href="https://app.clickup.com/t/86bcq573y" target="_blank" rel="noopener">#15 &mdash; build</a></span><span class="nnote">Panel 1 wants the Westhoughton 6th driver shot; #15 still has bundle placeholders and needs panel 8 renamed. Christopher&rsquo;s Dec 8 question decides the Christmas date on both. They post Thu 3 and Sat 5 Dec.</span></li><li><span class="nw">Wed 2 Dec, 10:00</span><span class="chip pg">PG</span><span class="nn"><a class="lk-task" href="https://app.clickup.com/t/86bd6ndpk" target="_blank" rel="noopener">Final Approval | 01 (357)</a> and <a class="lk-task" href="https://app.clickup.com/t/86bd6ndpm" target="_blank" rel="noopener">02 (SF2)</a></span><span class="nnote">Sign-off on both longform edits, 48 hours after Monday&rsquo;s reviews.</span></li></ul>
+  <div class="sec-head">
+    <h2>Past due right now</h2>
+    <span class="eyebrow">17 live-lane cards, worst first &mdash; 16 PG, 1 BA. Up from 14 on Sunday night.</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Card</th><th>Lane</th><th>Status</th><th>Late</th><th>Was due</th></tr></thead>
+      <tbody>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bbh7npd">SOCIAL | Cleaned Version + Production</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">to do</td><td class="num pd-late">11.2d</td><td class="pd-due">Fri 20 Nov 10:00</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd64eer">I go to jail tonight pitch</a></td><td><span class="chip chip-ba">BA</span></td><td class="pd-st">approved to publish</td><td class="num pd-late">5.5d</td><td class="pd-due">Thu 26 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd6v71q">Reel | AIM AT YOUR MISS - THE SHOT CONE</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">4.5d</td><td class="pd-due">Fri 27 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd1q5ec">Reel | Recut &middot; RS1 McGINLEY - 3 FACTORS FOR PUTTING &middot; three factors cut down v2</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">4.5d</td><td class="pd-due">Fri 27 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd74e2x">Story | SELL &mdash; 357 &middot; Nov 28</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">3.5d</td><td class="pd-due">Sat 28 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd0vxkk">Reel | Quote over B-roll &middot; FIXIN' Pat Peterson &middot; the root flaw &middot; v1</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">3.5d</td><td class="pd-due">Sat 28 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd74e51">Story | SELL &mdash; RS1 &middot; Nov 29</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">2.5d</td><td class="pd-due">Sun 29 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd6v71m">Reel | PICK THE RIGHT CLUB AND SWING LIKE SHIT</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">2.5d</td><td class="pd-due">Sun 29 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bcxm99u">Reel | Quote over B-roll &middot; FIXIN' Ed Reed &middot; the secret to golf &middot; v1</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">2.5d</td><td class="pd-due">Sun 29 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bcx512q">Reel | SF2 ELIMINATE RIGHT</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">2.5d</td><td class="pd-due">Sun 29 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bcq573r">Caro | BFCM #13 &mdash; Cyber Monday: PG1 at $99, plus every deal</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">1.5d</td><td class="pd-due">Mon 30 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd74e6e">Story | SELL &mdash; 357 &middot; Nov 30</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">1.5d</td><td class="pd-due">Mon 30 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd1bhy9">Reel | Recut &middot; MCGINLEY DESTRUCTIVE WEIGHTING &middot; weight forward &middot; putt first cut down</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">1.5d</td><td class="pd-due">Mon 30 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd1bg31">Reel | Recut &middot; Q FRANKIE - ONE BITE PIZZA REVIEWS AND THE EMAIL FROM DAVE &middot; pizza front cut down</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">1.5d</td><td class="pd-due">Mon 30 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd0vyc0">Reel | Bank clip &middot; Roger scratch match &middot; I mean literally I play every day &middot; v2</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">post me</td><td class="num pd-late">1.5d</td><td class="pd-due">Mon 30 Nov</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd50ap0">Review | 01 "I have a club for that" (357)</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">Open</td><td class="num pd-late">1.2d</td><td class="pd-due">Mon 30 Nov 10:00</td></tr>
+<tr><td class="pd-name"><a class="l-task" href="https://app.clickup.com/t/86bd50anr">Review | 02 Shrinking Fairway (SF2)</a></td><td><span class="chip chip-pg">PG</span></td><td class="pd-st">Open</td><td class="num pd-late">1.2d</td><td class="pd-due">Mon 30 Nov 10:00</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="eyebrow" style="text-transform:none;letter-spacing:0;font-size:.82rem;line-height:1.5">Outside the live lanes and not counted above: <a class="l-task" href="https://app.clickup.com/t/86bbqzj8t">Brixton looking at phone intros</a> 84d (future content ideas) &middot; <a class="l-task" href="https://app.clickup.com/t/86bcfwjyz">Brixton E-Foil Series (*ONGOING*)</a> 33d &middot; <a class="l-task" href="https://app.clickup.com/t/86bbmdwd6">ACC Remix | 02 &mdash; Davante Adams</a> 19d (approved, on hold). Behind them, 13 BA cards sit in <em>blocked</em> with dates 91&ndash;179 days old &mdash; oldest <a class="l-task" href="https://app.clickup.com/t/86b9zmvcd">MJ vid Dwight what&rsquo;s the grind</a> at 179 days. None has moved in months.</p>
+  <h3>What falls due next</h3>
+  <ul class="pts">
+<li><strong>Wed 2 Dec 10:00</strong> &mdash; <a class="l-task" href="https://app.clickup.com/t/86bd50ap0">Review | 01 &ldquo;I have a club for that&rdquo; (357)</a> and <a class="l-task" href="https://app.clickup.com/t/86bd50anr">Review | 02 Shrinking Fairway (SF2)</a>, Jessi&rsquo;s final approvals. No link in. <span class="pm">day one of leave</span></li>
+<li><strong>Thu 3 Dec</strong> &mdash; <a class="l-task" href="https://app.clickup.com/t/86bcq573v">Caro | BFCM #14 &mdash; Your SF2 questions, answered</a>. Panel 1 exists; the rest needs Christopher&rsquo;s answer.</li>
+<li><strong>Sat 5 Dec</strong> &mdash; <a class="l-task" href="https://app.clickup.com/t/86bcq573y">Caro | BFCM #15 &mdash; Which bundle are you?</a>. The Full Bag slide must not name the Rubber grip.</li>
+<li><strong>Tue 15 Dec</strong> &mdash; Joe Mayo Cold Calls goes live; <a class="l-task" href="https://app.clickup.com/t/86bbhvj38">Joe Mayo | Social Media Strategy &amp; Launch Plan</a> is still in progress.</li>
+  </ul>
+</section>
+
+<section class="two">
+  <div class="panel good">
+    <h2>This week&rsquo;s wins</h2>
+    <ul class="pts">
+<li><strong>Eleven BA 20s pieces out of one pass</strong> &mdash; 21 FCPXMLs built Mon 10:29, eleven exported by 13:38 (<code>BA 11316</code>&ndash;<code>11328</code>).</li>
+<li><strong>Brixton&rsquo;s YouTube channel got a launch plan.</strong> <a class="l-slack" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1796038787555289">Eight hooks, the story spine and five CTAs</a> written in one go; Brixton: <em>&ldquo;yeah totally agree&hellip; will record all this tonight&rdquo;</em>.</li>
+<li><strong>Jasper is off the Brixton project</strong> (Mon 15:51) &mdash; Mick&rsquo;s own escalation landed, and he is now pushing to get Morgan out from under it too.</li>
+<li><strong>Ownership settled.</strong> <a class="l-slack" href="https://performance-golf.slack.com/archives/D0BHT82UJKU/p1796038030986709">Morgan confirmed Mick closes Approved To Publish once posted</a> &mdash; no ambiguity left about who clears that lane.</li>
+<li><strong>Kit ordered for filming:</strong> <a class="l-slack" href="https://performance-golf.slack.com/archives/D0BKRTYULNM/p1796043918666969">2&times;RS1 putters (34 and 35, rubber pistol) and more balls</a> from Shawne.</li>
+<li><strong>The ledger is being used.</strong> Mick quoted it straight back to Keffer on Monday afternoon: <em>&ldquo;32, 34, 39 last 3 weeks&rdquo;</em>.</li>
+    </ul>
+  </div>
+  <div class="panel bad">
+    <h2>Areas of concern</h2>
+    <ul class="pts">
+<li><strong>78% BA against a 30% target.</strong> The worst reading since 24 August, and BA is the lane that is meant to be winding down. It rests on one BA export day, so it will move &mdash; but the direction is wrong.</li>
+<li><strong>Cyber Monday never posted.</strong> <a class="l-task" href="https://app.clickup.com/t/86bcq573r">Caro | BFCM #13 &mdash; Cyber Monday: PG1 at $99</a> is still in post me, 1.5 days past due, and the day has gone. <a class="l-task" href="https://app.clickup.com/t/86bcq573v">#14</a> is due Thu 3 Dec and <a class="l-task" href="https://app.clickup.com/t/86bcq573y">#15</a> Sat 5 Dec, both while Mick is away.</li>
+<li><strong>Nothing was closed.</strong> Zero tasks assigned to Mick closed by anyone since Monday 00:00 &mdash; checked live. The Claude job that used to close Approved To Publish ran out of credits on Thursday night.</li>
+<li><strong>Leave starts Wednesday with the board loaded:</strong> 17 live-lane cards past due, 37 PG cards in post me, and <a class="l-task" href="https://app.clickup.com/t/86bd50ap0">Review | 01 357</a> + <a class="l-task" href="https://app.clickup.com/t/86bd50anr">Review | 02 SF2</a> both due Wed 10:00 with no edit link in.</li>
+<li><strong>Thursday&rsquo;s promise was not kept.</strong> <em>&ldquo;I will spend Monday turning the other DITL and Sitdown Interview footage into clips&rdquo;</em> &mdash; Monday went to the 10 Things video instead, and the DITL footage is now behind a week of leave.</li>
+<li><strong>The BA list grew again,</strong> 167 &rarr; 173. Edit queue 8 &rarr; 11, publish queue 19 &rarr; 22, in review 2 &rarr; 5. 61 still parked in approved (on hold) and 43 blocked.</li>
+<li><strong>Christopher&rsquo;s Dec 8 cut-off question is six days unanswered,</strong> and it decides the Christmas line on #14 and #15 &mdash; both due this week.</li>
+<li><strong>Oldest rot:</strong> <a class="l-task" href="https://app.clickup.com/t/86bbh7npd">SOCIAL | Cleaned Version + Production</a> at 11.2 days. <strong>Donnie French</strong> asked for 15&ndash;30 minutes on Friday; still no call traced.</li>
+    </ul>
+  </div>
 </section>
 
 <section>
-  <h2>This week&rsquo;s wins</h2>
-  <ul class="winl" style="margin-top:12px"><li><span class="wt">Weekend</span><span class="chip pg">PG</span><span class="tx"><b>Black Friday finally went out.</b> <a class="lk-task" href="https://app.clickup.com/t/86bcq573m" target="_blank" rel="noopener">Caro | BFCM #11</a> had sat in <i>post me</i> since Friday 14:15; it is on <i>the grid</i> tonight.</span></li><li><span class="wt">Weekend</span><span class="chip pg">PG</span><span class="tx"><b>Two slipped reels cleared</b> &mdash; <a class="lk-task" href="https://app.clickup.com/t/86bd6v71p" target="_blank" rel="noopener">TEACHING JT A BRITISH ACCENT</a> and the Crandon 357 0027 guess-the-tee-shot both posted while Mick was off.</span></li><li><span class="wt">Weekend</span><span class="chip ba">BA</span><span class="tx"><b><a class="lk-task" href="https://app.clickup.com/t/86bd6a1df" target="_blank" rel="noopener">BA CD01</a> went live</b> &mdash; the first of the twenty BA cutdowns out of the door.</span></li><li><span class="wt">Weekend</span><span class="chip ba">BA</span><span class="tx"><b>The BA review pile emptied.</b> <i>In review</i> went 10 &rarr; 2 and five cards moved up to <i>approved to publish</i> &mdash; the sort-out Thursday night&rsquo;s plan asked for.</span></li><li><span class="wt">Sat 18:46</span><span class="chip pg">PG</span><span class="tx"><b>A silent failure found and fixed.</b> The posting sync was skipping every export with <b>[SYNCED]</b> in its name, because the brackets were read as a filename pattern. Mick spotted the short batch himself.</span></li><li><span class="wt">Fri 11:54</span><span class="chip pg">PG</span><span class="tx"><b>20 Gary Player shorts</b> cut and captioned, after an audit of everything already edited &mdash; and a rule that outlasts the job: anything controversial comes out and gets replaced.</span></li><li><span class="wt">Fri 10:50</span><span class="chip pg">PG</span><span class="tx"><b>Today&rsquo;s Posts reaches the phone on its own.</b> The folder now mirrors into an iPhone Photos album, so the daily AirDrop is over.</span></li><li><span class="wt">Thu 20:29</span><span class="chip ba">BA</span><span class="tx"><b>The cadence got reset with Brixton</b> &mdash; one post a day, hold the rest, and a named plan for the YouTube cut-ups.</span></li><li><span class="wt">Thu 11:18</span><span class="chip ba">BA</span><span class="tx"><b>All 13 door-to-door pieces re-cut</b> with Brixton&rsquo;s own hooks and CTAs, inside 54 minutes.</span></li><li><span class="wt">Wed 12:52</span><span class="chip pg">PG</span><span class="tx"><b>6 Austin pieces finished</b> &mdash; Ten hole in ones, Teaching JT, Airline lost the clubs, and three more, off Tuesday&rsquo;s four audio sessions.</span></li><li><span class="wt">Mon 14:54</span><span class="chip ba">BA</span><span class="tx"><b>13 BA pieces finished</b> from 14 audio takes &mdash; the biggest single BA day since August.</span></li><li><span class="wt">Sat&ndash;Sun</span><span class="chip pg">PG</span><span class="tx"><b>Two days properly off.</b> Fifteen minutes on Saturday, nothing at all on Sunday, and no 11-hour day anywhere in the week.</span></li></ul>
+  <div class="sec-head">
+    <h2>Promises with no task behind them</h2>
+    <span class="eyebrow">Said in Slack, never written down anywhere that will chase it</span>
+  </div>
+  <ul class="pts">
+<li><a class="l-slack" href="https://performance-golf.slack.com/archives/D0BE1AMGSL9/p1796132458000">&ldquo;I&rsquo;ll get to any new edits when I&rsquo;m back in the office next week.&rdquo;</a> <span class="pm">Tue 13:40, Brixton &mdash; no task, no block on Mon 7 Dec</span></li>
+<li><a class="l-slack" href="https://performance-golf.slack.com/archives/D0BE1AMGSL9/p1796135383000">&ldquo;I will be posting whilst I&rsquo;m away- if he agrees to collab, I will tag him as a collaborator when I post.&rdquo;</a> <span class="pm">Tue 14:29, Brixton &mdash; a commitment that runs through the holiday</span></li>
+<li><a class="l-slack" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1796047276272969">&ldquo;Maybe start with a list of all the things that set you back&hellip; let&rsquo;s have EACH LINE be a new shot/angle/delivery.&rdquo;</a> <span class="pm">Mon 14:01, #brixtons-social &mdash; no card exists</span></li>
+<li><a class="l-slack" href="https://performance-golf.slack.com/archives/D0B4HK4KEJR/p1796053925000">&ldquo;My next mission will be to get Morgan out from under it too- she was not hired to be Brixton&rsquo;s PA&rdquo;</a> <span class="pm">Mon 15:52, Keffer &mdash; no task</span></li>
+<li><em>Carried:</em> the DITL + Sitdown clips promise from Thu 26 Nov, unkept. <span class="pm">now behind a week of leave</span></li>
+<li><em>Carried:</em> Christopher&rsquo;s &ldquo;Order by Dec 8 instead of 12/11?&rdquo; from 25 Nov. <span class="pm">six days unanswered</span></li>
+<li><em>Carried:</em> Donnie French, Fri 27 Nov &mdash; <em>&ldquo;Can call if you need?&rdquo;</em> <span class="pm">no call traced</span></li>
+  </ul>
+  <h3 style="margin-top:6px">Carried from earlier weeks, still with no card</h3>
+  <ul class="pts">
+    <li><a class="l-slack" href="https://performance-golf.slack.com/archives/C0CHWB5CAKE/p1794677614649209">&ldquo;will sort&rdquo;</a> &mdash; scrubbing Tiger Woods photos from the PG feeds, asked by John for a Monday noon. <span class="pm">Sat 14 Nov &mdash; 17 days, no card</span></li>
+    <li><a class="l-slack" href="https://performance-golf.slack.com/archives/D0C5BMTV8HL/p1794855242873519">&ldquo;Let&rsquo;s meet to chat it through when I am back from this filming trip next week- Monday?&rdquo;</a> &mdash; Joe Ernst, on linking PG TikTok to his TikTok Shop. <span class="pm">Mon 16 Nov &mdash; 15 days, no reply, no card</span></li>
+    <li><a class="l-slack" href="https://performance-golf.slack.com/archives/D0BEQA3N2PN/p1795562493446699">&ldquo;Get these guys to put together some PG-branded sticks&hellip; to send out to coaches for using at schools!&rdquo;</a> &mdash; asked of John in a DM. <span class="pm">Tue 24 Nov &mdash; still no card</span></li>
+    <li><a class="l-slack" href="https://performance-golf.slack.com/archives/D0BE1AMGSL9/p1795458635934659">&ldquo;Todd for sure- let&rsquo;s find out about his story. And Donnie for sure, he has an interesting past.&rdquo;</a> <span class="pm">Mon 23 Nov &mdash; no card for either profile</span></li>
+    <li><a class="l-slack" href="https://performance-golf.slack.com/archives/D0B8Y0BRMUM/p1795677647731749">The retention robot still has no answer on where the Riggs master export lives</a>, so the Riggs retention bumps stay parked. <span class="pm">Wed 25 Nov &mdash; six days</span></li>
+    <li>Field Notes: Dubsdread &mdash; the scramble on Tue 26 Jan, the Dann family contact, filming in the Tap Room. <span class="pm">Tue 24 Nov &mdash; three items Mick listed himself, none tracked</span></li>
+  </ul>
 </section>
 
 <section>
-  <h2>Areas of concern</h2>
-  <ul class="conl" style="margin-top:12px"><li><b>39% BA against a 30% target, and the week is now closed</b><span>Monday and Thursday were near-pure BA days (6.5h and 4h) and nothing after Wednesday was big enough to pull it back. The week finishes 8.5 points over on the lane that is supposed to be winding down, with 26 of the 33 finished pieces BA.</span></li><li><b>Three dry days to close the week</b><span>Nothing reached EXPORTS on Friday, Saturday or Sunday. Friday at least produced 20 Gary Player shorts and two BA recuts elsewhere on the drive; Saturday and Sunday produced nothing at all.</span></li><li><b>The holiday starts tomorrow with 14 cards already past due</b><span>Eleven PG and three BA, including <a class="lk-task" href="https://app.clickup.com/t/86bd74e2x" target="_blank" rel="noopener">Saturday&rsquo;s 357 sell story</a> (which has no asset at all) and <a class="lk-task" href="https://app.clickup.com/t/86bd74e51" target="_blank" rel="noopener">today&rsquo;s RS1 one</a>. Monday adds <a class="lk-task" href="https://app.clickup.com/t/86bcq573r" target="_blank" rel="noopener">BFCM #13</a>, three more reels, another sell story and <a class="lk-task" href="https://app.clickup.com/t/86bd50ap0" target="_blank" rel="noopener">two 10:00 edit reviews</a>.</span></li><li><b>Monday&rsquo;s promise lands on day one of Wales</b><span>&ldquo;I will spend Monday turning the other DITL and Sitdown Interview footage into clips&rdquo; (Thursday 20:29) and &ldquo;schedule for next week&rdquo; (Friday 18:04) both fall on the first day of the holiday. Neither has a task or a calendar block.</span></li><li><b>Joe Mayo is the oldest live debt and the launch is 15 Dec</b><span>Clean version 9.5 days late, the strategy plan 9.4, the YouTube cutdowns 4.5. A full week away sits between tonight and any of them.</span></li><li><b>Christopher&rsquo;s Dec 8 question is four days old</b><span>&ldquo;Order by Dec 8 instead of 12/11?&rdquo;, asked 25 Nov, decides the Christmas date printed on carousels #14 and #15 &mdash; both to be built Tuesday, while Mick is away.</span></li><li><b>The robots are at 97% and nothing has been paused</b><span>The credit guard has now asked five times &mdash; Friday 15:18, Saturday 07:18 and 15:18, Sunday 07:18 and 15:18 &mdash; climbing 78% &rarr; 97% with 1d 22h left in the window. It cannot change its own schedule, so this one needs Mick, and it needs him before he leaves.</span></li><li><b>Donnie is still waiting</b><span>He asked for 15&ndash;30 minutes on Friday 13:19 and was told a call was possible. Three days on, nothing in Slack says it happened.</span></li><li><b>The BA board barely moved all week</b><span>The calendar went 168 &rarr; 167. 63 cards still sit in <i>approved (on hold for now)</i>, 43 in <i>blocked</i> where they have sat since September, and 19 in <i>future content ideas</i>. Mick&rsquo;s own open cards are level at 452.</span></li></ul>
+  <div class="sec-head">
+    <h2>The BA board, and the rest of it</h2>
+    <span class="eyebrow">Brixton Albert Social Calendar, open cards only &mdash; 173 total, up from 167</span>
+  </div>
+  <div class="two">
+    <div class="tbl-wrap">
+      <table class="q">
+        <thead><tr><th>Lane</th><th>Now</th><th>vs Sunday</th></tr></thead>
+        <tbody>
+<tr><td>Needs to be edited</td><td class="num">11</td><td class="num"><span class="delta bad">&#9650; +3</span></td></tr>
+<tr><td>Approved to publish</td><td class="num">22</td><td class="num"><span class="delta bad">&#9650; +3</span></td></tr>
+<tr><td>In review</td><td class="num">5</td><td class="num"><span class="delta bad">&#9650; +3</span></td></tr>
+<tr><td>In progress</td><td class="num">8</td><td class="num"><span class="delta good">&#9660; -1</span></td></tr>
+<tr><td>Blocked</td><td class="num">43</td><td class="num"><span class="delta flat">no change</span></td></tr>
+<tr><td>Approved (on hold)</td><td class="num">61</td><td class="num"><span class="delta good">&#9660; -2</span></td></tr>
+<tr><td>Future ideas</td><td class="num">19</td><td class="num"><span class="delta flat">no change</span></td></tr>
+<tr><td>YouTube footage</td><td class="num">4</td><td class="num"><span class="delta flat">no change</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="score">
+      <div class="sc"><span class="k">Mick&rsquo;s open cards</span><span class="v">456</span><span class="n">all lists, subtasks included &mdash; was 452</span></div>
+      <div class="sc"><span class="k">PG waiting in post me</span><span class="v">37</span><span class="n">unchanged, and nobody at the desk until Mon 7</span></div>
+      <div class="sc alarm"><span class="k">Closed this window</span><span class="v">0</span><span class="n">by anyone, since Mon 00:00</span></div>
+    </div>
+  </div>
 </section>
 
 <section>
-  <h2>Said in Slack, never became a task</h2>
-  <ul class="prl" style="margin-top:12px"><li><span class="wt">Thu 20:29</span><span class="chip ba">BA</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1795724956514369" target="_blank" rel="noopener">&ldquo;I will spend Monday turning the other DITL and Sitdown Interview footage into clips.&rdquo;</a></span><span class="pn">No task, no calendar block, and Monday is the first day of the holiday.</span></span></li><li><span class="wt">Fri 18:04</span><span class="chip ba">BA</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1795802648440619" target="_blank" rel="noopener">&ldquo;I&rsquo;ll edit them up&hellip; and schedule for next week.&rdquo;</a></span><span class="pn">Two cards exist (Cut 1, Cut 2). Nothing was edited over the weekend and &ldquo;next week&rdquo; is the Wales week.</span></span></li><li><span class="wt">Fri 13:24</span><span class="chip pg">PG</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/D0BL947PMB4/p1795785892112489" target="_blank" rel="noopener">&ldquo;Just out to pick up my kids. Can call if you need?&rdquo;</a></span><span class="pn">Donnie had the whole afternoon. No call, no task, no follow-up in three days.</span></span></li><li><span class="wt">Sun 15:18</span><span class="chip pg">PG</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/D0B8Y0BRMUM/p1795965501570759" target="_blank" rel="noopener">&ldquo;Please open the Credit guard run in the Scheduled list and approve, so I can apply these.&rdquo;</a></span><span class="pn">Fifth ask in three days. Robots are the one queue Mick can empty in a minute.</span></span></li><li><span class="wt">Wed 25 Nov</span><span class="chip pg">PG</span><span class="pq"><span>Christopher: &ldquo;Order by Dec 8 instead of 12/11?&rdquo;</span><span class="pn">Inbound, not Mick&rsquo;s promise, but his answer is what unblocks two carousels on Tuesday.</span></span></li><li><span class="wt">Mon 18:31</span><span class="chip ba">BA</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1795458689116499" target="_blank" rel="noopener">&ldquo;I&rsquo;ve uploaded the ones I&rsquo;ve made, shoot hooks and CTAs for each!&rdquo;</a></span><span class="pn">Kept, and closed out: Brixton shot them and all 13 were re-cut by Thursday 11:18.</span></span></li></ul>
-  <h3 style="margin-top:18px">Carried from earlier weeks</h3>
-  <p class="mut" style="margin-top:4px;font-size:13px">Still with no card as of tonight&rsquo;s pull.</p>
-  <ul class="prl" style="margin-top:10px"><li><span class="wt">Thu 26</span><span class="chip ba">BA</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/C0BUU6WD909/p1795724956514369" target="_blank" rel="noopener">&ldquo;I will move everything I&rsquo;m NOT going to put out yet back to IN REVIEW for now.&rdquo;</a></span><span class="pn">Done and then some &mdash; the review pile has been worked back down to 2, with five cards promoted to <i>approved to publish</i>. 63 still sit in <i>on hold</i>.</span></span></li><li><span class="wt">Tue 24</span><span class="chip pg">PG</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/D0BEQA3N2PN/p1795562493446699" target="_blank" rel="noopener">&ldquo;Get these guys to put together some PG-branded sticks&hellip; to send out to coaches for using at schools!&rdquo;</a></span><span class="pn">Asked of John in a DM. Still no card anywhere.</span></span></li><li><span class="wt">Tue 24</span><span class="chip pg">PG</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/C0BMV8TM5QW/p1795548474996619" target="_blank" rel="noopener">Field Notes: Dubsdread &mdash; scramble Tue 26 Jan, the Dann family contact, filming in the Tap Room.</a></span><span class="pn">Three unconfirmed items Mick listed himself; none tracked.</span></span></li><li><span class="wt">Wed 25</span><span class="chip pg">PG</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/D0B8Y0BRMUM/p1795677647731749" target="_blank" rel="noopener">The retention robot asked where the Riggs master export lives.</a></span><span class="pn">Four days unanswered, so the Riggs retention bumps stay parked.</span></span></li><li><span class="wt">Mon 16 Nov</span><span class="chip pg">PG</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/D0C5BMTV8HL/p1794855242873519" target="_blank" rel="noopener">&ldquo;Let&rsquo;s meet to chat it through when I am back from this filming trip next week- Monday?&rdquo;</a></span><span class="pn">Joe Ernst, on linking PG TikTok to his TikTok Shop. Thirteen days, no reply, no card.</span></span></li><li><span class="wt">Mon 23</span><span class="chip ba">BA</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/D0BE1AMGSL9/p1795458635934659" target="_blank" rel="noopener">&ldquo;Todd for sure- let&rsquo;s find out about his story. And Donnie for sure, he has an interesting past.&rdquo;</a></span><span class="pn">No card for either profile.</span></span></li><li><span class="wt">Sat 14 Nov</span><span class="chip pg">PG</span><span class="pq"><span><a class="lk-say" href="https://performance-golf.slack.com/archives/C0CHWB5CAKE/p1794677614649209" target="_blank" rel="noopener">&ldquo;will sort&rdquo;</a></span><span class="pn">Scrubbing Tiger Woods photos from the PG feeds, asked by John for a Monday noon. Fifteen days, no card.</span></span></li></ul>
-
+  <div class="sec-head">
+    <h2>Scoreboard</h2>
+    <span class="eyebrow">Balance Score = 100 &minus; |BA% &minus; 30| &times; 2.5, floored at zero</span>
+  </div>
+  <div class="score">
+    <div class="sc alarm">
+      <span class="k">Balance score</span><span class="v">0 / 100</span>
+      <span class="n">78% BA is 48 points off target; 20 points would already floor it</span>
+      <span class="meter"><span style="width:100%"></span></span>
+    </div>
+    <div class="sc"><span class="k">Desk closed before 19:00</span><span class="v">4 days</span><span class="n">Fri 18:04, Sat 18:46, Mon 17:39, Tue 14:31</span></div>
+    <div class="sc"><span class="k">Days over 11 hours</span><span class="v">0</span><span class="n">none since 26 Aug &mdash; the overtime meter is empty</span></div>
+    <div class="sc"><span class="k">Weeks improving</span><span class="v">0</span><span class="n">39% &rarr; 78%: the streak broke</span></div>
+    <div class="sc"><span class="k">Pieces finished</span><span class="v">11</span><span class="n">all BA, all in four minutes on Monday</span></div>
+    <div class="sc"><span class="k">Audio sessions</span><span class="v">0</span><span class="n">no new piece was started in the window</span></div>
+  </div>
+  <ul class="bdgs">
+<li class="bdg bdg-good"><span class="bdg-n">Export engine</span><span class="bdg-v">11 pieces in four minutes</span></li>
+<li class="bdg bdg-good"><span class="bdg-n">Desk closed by 19:00</span><span class="bdg-v">4 days running</span></li>
+<li class="bdg bdg-good"><span class="bdg-n">No 11-hour days</span><span class="bdg-v">7 weeks clean</span></li>
+<li class="bdg bdg-bad"><span class="bdg-n">Balance</span><span class="bdg-v">0 / 100 &mdash; 48 points off target</span></li>
+<li class="bdg bdg-bad"><span class="bdg-n">Closed nothing</span><span class="bdg-v">0 cards in two days</span></li>
+<li class="bdg bdg-warn"><span class="bdg-n">Dry day</span><span class="bdg-v">1 of 2</span></li>
+  </ul>
 </section>
 
-<section>
-  <h2>The queues tonight</h2>
-  <div class="qgrid" style="margin-top:12px"><div class="q"><span class="n">452</span><span class="l">Mick&rsquo;s open cards</span><span class="d dim">level</span></div><div class="q"><span class="n">14</span><span class="l">Past due, live lanes</span><span class="d better">&minus;1</span></div><div class="q"><span class="n">37</span><span class="l">PG <i>post me</i></span><span class="d better">&minus;2</span></div><div class="q"><span class="n">8</span><span class="l">BA needs editing</span><span class="d dim">level</span></div><div class="q"><span class="n">19</span><span class="l">BA approved to publish</span><span class="d worse">+5</span></div><div class="q"><span class="n">2</span><span class="l">BA in review</span><span class="d better">&minus;8</span></div><div class="q"><span class="n">63</span><span class="l">BA on hold</span><span class="d dim">level</span></div><div class="q"><span class="n">43</span><span class="l">BA blocked</span><span class="d dim">level 3 months</span></div><div class="q"><span class="n">33</span><span class="l">Pieces finished this week</span><span class="d better">26 BA / 7 PG</span></div></div>
-  <p class="mut" style="margin-top:11px;font-size:13px">Boards: <a class="lk-task" href="https://app.clickup.com/9014714949/v/li/901413512686" target="_blank" rel="noopener">Brixton Albert Social Calendar</a> &middot; <a class="lk-task" href="https://app.clickup.com/9014714949/v/li/901418735174" target="_blank" rel="noopener">Social Content (PG)</a>. The weekend did the sorting Thursday&rsquo;s plan called for: <i>in review</i> 10 &rarr; 2, five cards up to <i>approved to publish</i>. The 63 parked in <i>on hold</i> and the 43 <i>blocked</i> did not move.</p>
-</section>
-
-<section class="method">
-  <p><b>How this is measured.</b> Hours come from first and last activity per lane each day &mdash; Slack, the calendar, Claude sessions, Final Cut saves, the file system &mdash; and are good to about &plusmn;1h a day. Pieces finished and audio in are exact file timestamps from <b>11 EXPORTS</b> and <b>11 AUDIOS</b> on the drive, which was mounted and re-read tonight. Seven days measured, Mon 23 to Sun 29: the week is closed.</p>
-  <p>Robot work is excluded: the automated footage downloads, the recut, caption and posting robots, the credit guard&rsquo;s own Slack posts, and Brixton&rsquo;s and Morgan&rsquo;s commits (inbound reading load, not Mick&rsquo;s hours). Mick pushed no commits himself this week. Saturday&rsquo;s only human input was one message at 18:31; Sunday had none at any hour &mdash; checked across every Claude session, Slack, the calendar, the drive and Downloads. Past due counts Mick-assigned cards in live lanes, plus approved-to-publish cards on Brixton&rsquo;s calendar.</p>
-  <p>Target: 30% BA / 70% PG, set by Brixton on 31 Aug 2026 and agreed the same day. Private to Mick.</p>
-</section>
+<footer>
+  <span><strong>How this is measured.</strong> Hours are inferred from first and last timestamped activity per lane per day, accurate to about an hour. Exports and audio sessions are not estimates: they are file counts off <code>/Volumes/mickw</code>. Meetings count toward their lane only when Mick accepted them &mdash; Monday&rsquo;s Social Alignment Meeting was declined and is excluded. Commits by Brixton, Morgan or Hazel are never counted as Mick&rsquo;s time; there were none in this window.</span>
+  <span><strong>What is not in here.</strong> Tuesday&rsquo;s three evening meetings (Organic sync 21:00, Standing Creative 22:30, BFCM check-in 01:00) fall after the 15:21 measurement and will land in tomorrow&rsquo;s rebuild. Private to Mick; quoted Slack lines link to their own permalinks.</span>
+</footer>
 
 </div>
-
-
 </body>
 </html>
